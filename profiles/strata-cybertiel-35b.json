@@ -1,0 +1,46 @@
+{
+  "exe": "D:\\one-eye\\best-run-profiles\\engines\\polystrata-18\\strata-poly.exe",
+  "args": [
+    "--model",
+    "D:\\models\\qwen35\\Cyber-Tiel-Coder-35B-A3B-MTP-UD-IQ4_XS.gguf",
+    "--max-context",
+    "131072",
+    "--expert-profile",
+    "D:\\one-eye\\best-run-profiles\\profiles\\expert-profile-cybertiel.txt",
+    "--vram-reserve-mib",
+    "256",
+    "--vram-pool",
+    "--threads",
+    "8",
+    "--basinkv",
+    "--basinkv-index",
+    "sphere",
+    "--basinkv-kv-quant",
+    "wht_int4",
+    "--leviathan"
+  ],
+  "cwd": "D:\\one-eye\\PolyStrata\\terminal",
+  "tokenizer": "D:\\one-eye\\best-run-profiles\\tok-cybertiel\\tokenizer",
+  "model_name": "cyber-tiel-coder-35b-a3b-mtp",
+  "display_name": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-IQ4_XS (poly.18 128K BasinKV)",
+  "arch": "qwen35moe",
+  "log": "D:\\one-eye\\best-run-profiles\\logs\\srv-cybertiel-35b.log",
+  "lib_dirs": [
+    "D:\\one-eye\\PolyStrata\\terminal\\.venv\\Lib\\site-packages\\nvidia\\cu13\\bin\\x86_64"
+  ],
+  "port": 8080,
+  "gpu": 0,
+  "env": {
+    "STRATA_RAM_KEEP_GIB": "1",
+    "STRATA_ROUTE_TAIL_SKIP": "0",
+    "STRATA_ROUTE_PRIOR": "0",
+    "STRATA_PREFILL_CPU_SHARE": "0"
+  },
+  "api_monitor": true,
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0
+  }
+}

@@ -1,0 +1,584 @@
+/* ==========================================================================
+   ONE-EYE // KAKUGAN NEURAL CORE — Curated WCAG AA+ Palettes
+   Quiet obsidian/graphite chrome + hairline steel dividers.
+   Rich crimson energy lives inside the ONE-EYE optical stage, never on card soup.
+   ========================================================================== */
+
+:root,
+[data-theme='one-eye-kakugan'] {
+  color-scheme: dark;
+  --bg-chassis: #040406;
+  --bg-surface: #0a0a0e;
+  --bg-elevated: #111118;
+  --bg-well: #060609;
+  --bg-hover: #181720;
+  --bg-active: #201318;
+
+  --border-subtle: rgba(244, 241, 240, 0.08);
+  --border-default: rgba(244, 241, 240, 0.14);
+  --border-strong: rgba(255, 30, 56, 0.56);
+
+  --ink-primary: #f4f1f0;
+  --ink-secondary: #b0a9a8;
+  --ink-muted: #756e6e;
+  --ink-inverse: #090506;
+
+  /* Single commanding accent — Kakugan crimson-scarlet */
+  --signal-accent: #ff1e38;
+  --signal-accent-hot: #ff5c38;
+  --signal-accent-dim: rgba(255, 30, 56, 0.14);
+  --signal-ok: #2bd999;
+  --signal-ok-dim: rgba(43, 217, 153, 0.12);
+  --signal-warn: #f0ad28;
+  --signal-warn-dim: rgba(240, 173, 40, 0.12);
+  --signal-err: #ff3b52;
+  --signal-err-dim: rgba(255, 59, 82, 0.16);
+  --signal-mtp: #d6b6b8;
+  --signal-mtp-dim: rgba(214, 182, 184, 0.12);
+
+  /* Optical chamber tokens (Three.js + WebGL2 + ASCII) */
+  --reactor-void: #040406;
+  --reactor-bus: #ff1e38;
+  --reactor-router: #ff5c38;
+  --reactor-plasma: #ff8e62;
+
+  --chart-grid: rgba(244, 241, 240, 0.07);
+  --chart-axis: #807878;
+  --heat-0: #110f12;
+  --heat-1: #3b1017;
+  --heat-2: #751322;
+  --heat-3: #bf1a31;
+  --heat-4: #ff1e38;
+  --heat-warn: #ff8e62;
+  --track-bg: rgba(244, 241, 240, 0.10);
+  --scrollbar-thumb: rgba(244, 241, 240, 0.16);
+  --scrollbar-hover: rgba(255, 30, 56, 0.42);
+}
+
+[data-theme='sovereign-gold'] {
+  color-scheme: dark;
+  --bg-chassis: #070604;
+  --bg-surface: #0f0d09;
+  --bg-elevated: #17140e;
+  --bg-well: #090806;
+  --bg-hover: #211c14;
+  --bg-active: #2a2214;
+
+  --border-subtle: rgba(245, 224, 184, 0.09);
+  --border-default: rgba(245, 224, 184, 0.16);
+  --border-strong: rgba(245, 174, 40, 0.54);
+
+  --ink-primary: #f7f1e3;
+  --ink-secondary: #c0b193;
+  --ink-muted: #84775d;
+  --ink-inverse: #0b0804;
+
+  --signal-accent: #f5ae28;
+  --signal-accent-hot: #ffd166;
+  --signal-accent-dim: rgba(245, 174, 40, 0.14);
+  --signal-ok: #5dd879;
+  --signal-ok-dim: rgba(93, 216, 121, 0.12);
+  --signal-warn: #ffd152;
+  --signal-warn-dim: rgba(255, 209, 82, 0.12);
+  --signal-err: #ff4c3b;
+  --signal-err-dim: rgba(255, 76, 59, 0.14);
+  --signal-mtp: #d9a966;
+  --signal-mtp-dim: rgba(217, 169, 102, 0.12);
+
+  --reactor-void: #050402;
+  --reactor-bus: #ffb020;
+  --reactor-router: #e87a24;
+  --reactor-plasma: #ffe08a;
+
+  --chart-grid: rgba(245, 224, 184, 0.08);
+  --chart-axis: #96866a;
+  --heat-0: #15120c;
+  --heat-1: #3b290c;
+  --heat-2: #754d0c;
+  --heat-3: #bd7c14;
+  --heat-4: #f5ae28;
+  --heat-warn: #ff4c3b;
+  --track-bg: rgba(245, 224, 184, 0.11);
+  --scrollbar-thumb: rgba(245, 224, 184, 0.18);
+  --scrollbar-hover: rgba(245, 174, 40, 0.42);
+}
+
+[data-theme='stark-cyan'] {
+  color-scheme: dark;
+  --bg-chassis: #05080d;
+  --bg-surface: #0b1017;
+  --bg-elevated: #121822;
+  --bg-well: #070b10;
+  --bg-hover: #18212e;
+  --bg-active: #142533;
+
+  --border-subtle: rgba(196, 218, 240, 0.09);
+  --border-default: rgba(196, 218, 240, 0.16);
+  --border-strong: rgba(46, 212, 245, 0.52);
+
+  --ink-primary: #edf4f9;
+  --ink-secondary: #9aadc2;
+  --ink-muted: #66788e;
+  --ink-inverse: #05090e;
+
+  --signal-accent: #2ed4f5;
+  --signal-accent-hot: #8cecff;
+  --signal-accent-dim: rgba(46, 212, 245, 0.13);
+  --signal-ok: #2bd999;
+  --signal-ok-dim: rgba(43, 217, 153, 0.12);
+  --signal-warn: #f0ad28;
+  --signal-warn-dim: rgba(240, 173, 40, 0.12);
+  --signal-err: #ff4858;
+  --signal-err-dim: rgba(255, 72, 88, 0.14);
+  --signal-mtp: #9fb8d9;
+  --signal-mtp-dim: rgba(159, 184, 217, 0.12);
+
+  --reactor-void: #03060a;
+  --reactor-bus: #2ed4f5;
+  --reactor-router: #5b9bff;
+  --reactor-plasma: #c4f4ff;
+
+  --chart-grid: rgba(196, 218, 240, 0.07);
+  --chart-axis: #7a8da6;
+  --heat-0: #101620;
+  --heat-1: #13354b;
+  --heat-2: #0f627f;
+  --heat-3: #1c9cb8;
+  --heat-4: #2ed4f5;
+  --heat-warn: #f0ad28;
+  --track-bg: rgba(196, 218, 240, 0.10);
+  --scrollbar-thumb: rgba(196, 218, 240, 0.18);
+  --scrollbar-hover: rgba(46, 212, 245, 0.38);
+}
+
+[data-theme='emerald-matrix'] {
+  color-scheme: dark;
+  --bg-chassis: #040806;
+  --bg-surface: #0a110d;
+  --bg-elevated: #101a14;
+  --bg-well: #060c09;
+  --bg-hover: #16241c;
+  --bg-active: #142a1f;
+
+  --border-subtle: rgba(170, 232, 198, 0.09);
+  --border-default: rgba(170, 232, 198, 0.16);
+  --border-strong: rgba(43, 217, 153, 0.52);
+
+  --ink-primary: #e8f5ed;
+  --ink-secondary: #92b8a3;
+  --ink-muted: #5d806c;
+  --ink-inverse: #040906;
+
+  --signal-accent: #2bd999;
+  --signal-accent-hot: #7ef2c4;
+  --signal-accent-dim: rgba(43, 217, 153, 0.13);
+  --signal-ok: #4ade80;
+  --signal-ok-dim: rgba(74, 222, 128, 0.12);
+  --signal-warn: #f0ad28;
+  --signal-warn-dim: rgba(240, 173, 40, 0.12);
+  --signal-err: #ff4858;
+  --signal-err-dim: rgba(255, 72, 88, 0.14);
+  --signal-mtp: #74c9b2;
+  --signal-mtp-dim: rgba(116, 201, 178, 0.12);
+
+  --reactor-void: #030604;
+  --reactor-bus: #00e893;
+  --reactor-router: #2dd4bf;
+  --reactor-plasma: #a7f3d0;
+
+  --chart-grid: rgba(170, 232, 198, 0.07);
+  --chart-axis: #6b917c;
+  --heat-0: #0c1711;
+  --heat-1: #113a26;
+  --heat-2: #126b44;
+  --heat-3: #1aa369;
+  --heat-4: #2bd999;
+  --heat-warn: #f0ad28;
+  --track-bg: rgba(170, 232, 198, 0.10);
+  --scrollbar-thumb: rgba(170, 232, 198, 0.19);
+  --scrollbar-hover: rgba(43, 217, 153, 0.36);
+}
+
+[data-theme='cobalt-avionics'] {
+  color-scheme: dark;
+  --bg-chassis: #060a12;
+  --bg-surface: #0c121e;
+  --bg-elevated: #121c2d;
+  --bg-well: #080d16;
+  --bg-hover: #19263c;
+  --bg-active: #1a2d4c;
+
+  --border-subtle: rgba(176, 204, 240, 0.09);
+  --border-default: rgba(176, 204, 240, 0.17);
+  --border-strong: rgba(84, 174, 255, 0.52);
+
+  --ink-primary: #ecf2fa;
+  --ink-secondary: #9bb2d1;
+  --ink-muted: #687fa1;
+  --ink-inverse: #060a12;
+
+  --signal-accent: #54aeff;
+  --signal-accent-hot: #9bd0ff;
+  --signal-accent-dim: rgba(84, 174, 255, 0.13);
+  --signal-ok: #2bd999;
+  --signal-ok-dim: rgba(43, 217, 153, 0.12);
+  --signal-warn: #f0ad28;
+  --signal-warn-dim: rgba(240, 173, 40, 0.12);
+  --signal-err: #ff4858;
+  --signal-err-dim: rgba(255, 72, 88, 0.14);
+  --signal-mtp: #96b8e8;
+  --signal-mtp-dim: rgba(150, 184, 232, 0.12);
+
+  --reactor-void: #04070e;
+  --reactor-bus: #54aeff;
+  --reactor-router: #818cf8;
+  --reactor-plasma: #dbeafe;
+
+  --chart-grid: rgba(176, 204, 240, 0.08);
+  --chart-axis: #7a91b3;
+  --heat-0: #0d1626;
+  --heat-1: #16335e;
+  --heat-2: #1262a1;
+  --heat-3: #2a90e0;
+  --heat-4: #54aeff;
+  --heat-warn: #f0ad28;
+  --track-bg: rgba(176, 204, 240, 0.11);
+  --scrollbar-thumb: rgba(176, 204, 240, 0.20);
+  --scrollbar-hover: rgba(84, 174, 255, 0.36);
+}
+
+[data-theme='nerv-amber'] {
+  color-scheme: dark;
+  --bg-chassis: #070405;
+  --bg-surface: #0e0809;
+  --bg-elevated: #170d0e;
+  --bg-well: #090506;
+  --bg-hover: #241410;
+  --bg-active: #2e190d;
+
+  --border-subtle: rgba(240, 135, 36, 0.14);
+  --border-default: rgba(240, 135, 36, 0.28);
+  --border-strong: rgba(240, 135, 36, 0.72);
+
+  --ink-primary: #fff5e8;
+  --ink-secondary: #d9b89c;
+  --ink-muted: #9a7b63;
+  --ink-inverse: #070405;
+
+  --signal-accent: #f08724;
+  --signal-accent-hot: #ffb84d;
+  --signal-accent-dim: rgba(240, 135, 36, 0.16);
+  --signal-ok: #5ee39b;
+  --signal-ok-dim: rgba(94, 227, 155, 0.13);
+  --signal-warn: #f5b731;
+  --signal-warn-dim: rgba(245, 183, 49, 0.14);
+  --signal-err: #e31c18;
+  --signal-err-dim: rgba(227, 28, 24, 0.18);
+  --signal-mtp: #4c96ff;
+  --signal-mtp-dim: rgba(76, 150, 255, 0.14);
+
+  --reactor-void: #060405;
+  --reactor-bus: #f08724;
+  --reactor-router: #e31c18;
+  --reactor-plasma: #ffd080;
+
+  --chart-grid: rgba(240, 135, 36, 0.09);
+  --chart-axis: #9a7b63;
+  --heat-0: #140b09;
+  --heat-1: #3b1c0a;
+  --heat-2: #75380c;
+  --heat-3: #bd5d14;
+  --heat-4: #f08724;
+  --heat-warn: #e31c18;
+  --track-bg: rgba(240, 135, 36, 0.14);
+  --scrollbar-thumb: rgba(240, 135, 36, 0.24);
+  --scrollbar-hover: rgba(240, 135, 36, 0.52);
+}
+
+[data-theme='eva-unit01'] {
+  color-scheme: dark;
+  --bg-chassis: #07040d;
+  --bg-surface: #0f091a;
+  --bg-elevated: #180f29;
+  --bg-well: #090512;
+  --bg-hover: #24163d;
+  --bg-active: #2c1747;
+
+  --border-subtle: rgba(168, 85, 247, 0.14);
+  --border-default: rgba(168, 85, 247, 0.28);
+  --border-strong: rgba(57, 255, 20, 0.62);
+
+  --ink-primary: #f4eeff;
+  --ink-secondary: #bca8d9;
+  --ink-muted: #7f6c9c;
+  --ink-inverse: #07040d;
+
+  --signal-accent: #a855f7;
+  --signal-accent-hot: #39ff14;
+  --signal-accent-dim: rgba(168, 85, 247, 0.17);
+  --signal-ok: #39ff14;
+  --signal-ok-dim: rgba(57, 255, 20, 0.13);
+  --signal-warn: #facc15;
+  --signal-warn-dim: rgba(250, 204, 21, 0.14);
+  --signal-err: #ff2e55;
+  --signal-err-dim: rgba(255, 46, 85, 0.18);
+  --signal-mtp: #c084fc;
+  --signal-mtp-dim: rgba(192, 132, 252, 0.14);
+
+  --reactor-void: #06030b;
+  --reactor-bus: #9d4edd;
+  --reactor-router: #39ff14;
+  --reactor-plasma: #d8b4fe;
+
+  --chart-grid: rgba(168, 85, 247, 0.09);
+  --chart-axis: #8b76a8;
+  --heat-0: #130b20;
+  --heat-1: #321652;
+  --heat-2: #5b2199;
+  --heat-3: #8937db;
+  --heat-4: #39ff14;
+  --heat-warn: #ff2e55;
+  --track-bg: rgba(168, 85, 247, 0.14);
+  --scrollbar-thumb: rgba(168, 85, 247, 0.24);
+  --scrollbar-hover: rgba(57, 255, 20, 0.45);
+}
+
+[data-theme='sakura-ronin'] {
+  color-scheme: dark;
+  --bg-chassis: #0a0508;
+  --bg-surface: #130a0f;
+  --bg-elevated: #1c1017;
+  --bg-well: #0c060a;
+  --bg-hover: #291622;
+  --bg-active: #331626;
+
+  --border-subtle: rgba(255, 182, 206, 0.10);
+  --border-default: rgba(255, 182, 206, 0.19);
+  --border-strong: rgba(255, 77, 141, 0.62);
+
+  --ink-primary: #fdf2f6;
+  --ink-secondary: #d4aebc;
+  --ink-muted: #8c6a78;
+  --ink-inverse: #0a0508;
+
+  --signal-accent: #ff4d8d;
+  --signal-accent-hot: #ff9ec4;
+  --signal-accent-dim: rgba(255, 77, 141, 0.15);
+  --signal-ok: #34d399;
+  --signal-ok-dim: rgba(52, 211, 153, 0.12);
+  --signal-warn: #fbbf24;
+  --signal-warn-dim: rgba(251, 191, 36, 0.13);
+  --signal-err: #ff335c;
+  --signal-err-dim: rgba(255, 51, 92, 0.16);
+  --signal-mtp: #f9a8d4;
+  --signal-mtp-dim: rgba(249, 168, 212, 0.13);
+
+  --reactor-void: #080407;
+  --reactor-bus: #ff4d8d;
+  --reactor-router: #d946ef;
+  --reactor-plasma: #ffd1e6;
+
+  --chart-grid: rgba(255, 182, 206, 0.08);
+  --chart-axis: #997685;
+  --heat-0: #180c13;
+  --heat-1: #471429;
+  --heat-2: #851d47;
+  --heat-3: #c72e6b;
+  --heat-4: #ff4d8d;
+  --heat-warn: #fbbf24;
+  --track-bg: rgba(255, 182, 206, 0.11);
+  --scrollbar-thumb: rgba(255, 182, 206, 0.20);
+  --scrollbar-hover: rgba(255, 77, 141, 0.45);
+}
+
+[data-theme='solar-flare'] {
+  color-scheme: dark;
+  --bg-chassis: #090403;
+  --bg-surface: #120806;
+  --bg-elevated: #1c0d09;
+  --bg-well: #0b0504;
+  --bg-hover: #29130c;
+  --bg-active: #36170b;
+
+  --border-subtle: rgba(255, 190, 140, 0.10);
+  --border-default: rgba(255, 190, 140, 0.18);
+  --border-strong: rgba(255, 85, 26, 0.64);
+
+  --ink-primary: #fff5ee;
+  --ink-secondary: #d4b09b;
+  --ink-muted: #8c6b5a;
+  --ink-inverse: #090403;
+
+  --signal-accent: #ff551a;
+  --signal-accent-hot: #ffbe3d;
+  --signal-accent-dim: rgba(255, 85, 26, 0.16);
+  --signal-ok: #4ade80;
+  --signal-ok-dim: rgba(74, 222, 128, 0.12);
+  --signal-warn: #fbbf24;
+  --signal-warn-dim: rgba(251, 191, 36, 0.14);
+  --signal-err: #ff2a2a;
+  --signal-err-dim: rgba(255, 42, 42, 0.17);
+  --signal-mtp: #fdba74;
+  --signal-mtp-dim: rgba(253, 186, 116, 0.13);
+
+  --reactor-void: #070302;
+  --reactor-bus: #ff4500;
+  --reactor-router: #ff9900;
+  --reactor-plasma: #fff0a8;
+
+  --chart-grid: rgba(255, 190, 140, 0.08);
+  --chart-axis: #997866;
+  --heat-0: #1a0b07;
+  --heat-1: #4d1a09;
+  --heat-2: #8c2e0a;
+  --heat-3: #cc4410;
+  --heat-4: #ff551a;
+  --heat-warn: #ffbe3d;
+  --track-bg: rgba(255, 190, 140, 0.11);
+  --scrollbar-thumb: rgba(255, 190, 140, 0.20);
+  --scrollbar-hover: rgba(255, 85, 26, 0.48);
+}
+
+[data-theme='ultraviolet-synth'] {
+  color-scheme: dark;
+  --bg-chassis: #070410;
+  --bg-surface: #0e081f;
+  --bg-elevated: #160e2e;
+  --bg-well: #090514;
+  --bg-hover: #211542;
+  --bg-active: #2c154a;
+
+  --border-subtle: rgba(224, 64, 251, 0.13);
+  --border-default: rgba(224, 64, 251, 0.24);
+  --border-strong: rgba(224, 64, 251, 0.65);
+
+  --ink-primary: #f6efff;
+  --ink-secondary: #bfa8e0;
+  --ink-muted: #7c679e;
+  --ink-inverse: #070410;
+
+  --signal-accent: #e040fb;
+  --signal-accent-hot: #00e5ff;
+  --signal-accent-dim: rgba(224, 64, 251, 0.16);
+  --signal-ok: #00e5ff;
+  --signal-ok-dim: rgba(0, 229, 255, 0.13);
+  --signal-warn: #facc15;
+  --signal-warn-dim: rgba(250, 204, 21, 0.13);
+  --signal-err: #ff2a6d;
+  --signal-err-dim: rgba(255, 42, 109, 0.17);
+  --signal-mtp: #38bdf8;
+  --signal-mtp-dim: rgba(56, 189, 248, 0.14);
+
+  --reactor-void: #05020c;
+  --reactor-bus: #e040fb;
+  --reactor-router: #00e5ff;
+  --reactor-plasma: #f5d0fe;
+
+  --chart-grid: rgba(224, 64, 251, 0.08);
+  --chart-axis: #8e77b3;
+  --heat-0: #120926;
+  --heat-1: #341359;
+  --heat-2: #641c96;
+  --heat-3: #a229d4;
+  --heat-4: #e040fb;
+  --heat-warn: #00e5ff;
+  --track-bg: rgba(224, 64, 251, 0.13);
+  --scrollbar-thumb: rgba(224, 64, 251, 0.22);
+  --scrollbar-hover: rgba(0, 229, 255, 0.45);
+}
+
+[data-theme='arctic-ghost'] {
+  color-scheme: dark;
+  --bg-chassis: #060709;
+  --bg-surface: #0c0e12;
+  --bg-elevated: #14171d;
+  --bg-well: #080a0d;
+  --bg-hover: #1c2028;
+  --bg-active: #232833;
+
+  --border-subtle: rgba(226, 232, 240, 0.09);
+  --border-default: rgba(226, 232, 240, 0.18);
+  --border-strong: rgba(226, 232, 240, 0.58);
+
+  --ink-primary: #f8fafc;
+  --ink-secondary: #b0bccb;
+  --ink-muted: #707d8f;
+  --ink-inverse: #060709;
+
+  --signal-accent: #e2e8f0;
+  --signal-accent-hot: #ffffff;
+  --signal-accent-dim: rgba(226, 232, 240, 0.13);
+  --signal-ok: #5eead4;
+  --signal-ok-dim: rgba(94, 234, 212, 0.12);
+  --signal-warn: #fcd34d;
+  --signal-warn-dim: rgba(252, 211, 77, 0.12);
+  --signal-err: #fb7185;
+  --signal-err-dim: rgba(251, 113, 133, 0.15);
+  --signal-mtp: #94a3b8;
+  --signal-mtp-dim: rgba(148, 163, 184, 0.13);
+
+  --reactor-void: #040507;
+  --reactor-bus: #cbd5e1;
+  --reactor-router: #94a3b8;
+  --reactor-plasma: #ffffff;
+
+  --chart-grid: rgba(226, 232, 240, 0.07);
+  --chart-axis: #808d9e;
+  --heat-0: #0f1217;
+  --heat-1: #242b36;
+  --heat-2: #475569;
+  --heat-3: #94a3b8;
+  --heat-4: #f1f5f9;
+  --heat-warn: #fb7185;
+  --track-bg: rgba(226, 232, 240, 0.11);
+  --scrollbar-thumb: rgba(226, 232, 240, 0.20);
+  --scrollbar-hover: rgba(226, 232, 240, 0.45);
+}
+
+[data-theme='paper-daylight'] {
+  color-scheme: light;
+  --bg-chassis: #eceae5;
+  --bg-surface: #f8f7f3;
+  --bg-elevated: #ffffff;
+  --bg-well: #e4e2dc;
+  --bg-hover: #dad7d0;
+  --bg-active: #f2dede;
+
+  --border-subtle: rgba(18, 20, 24, 0.10);
+  --border-default: rgba(18, 20, 24, 0.19);
+  --border-strong: rgba(196, 24, 42, 0.65);
+
+  --ink-primary: #111114;
+  --ink-secondary: #3b3d44;
+  --ink-muted: #62646d;
+  --ink-inverse: #f8f7f3;
+
+  --signal-accent: #c4182a;
+  --signal-accent-hot: #e33642;
+  --signal-accent-dim: rgba(196, 24, 42, 0.09);
+  --signal-ok: #0a7a4f;
+  --signal-ok-dim: rgba(10, 122, 79, 0.09);
+  --signal-warn: #a85b00;
+  --signal-warn-dim: rgba(168, 91, 0, 0.09);
+  --signal-err: #c4182a;
+  --signal-err-dim: rgba(196, 24, 42, 0.10);
+  --signal-mtp: #3b3d44;
+  --signal-mtp-dim: rgba(59, 61, 68, 0.09);
+
+  --reactor-void: #e7e4de;
+  --reactor-bus: #b81525;
+  --reactor-router: #374151;
+  --reactor-plasma: #d9462b;
+
+  --chart-grid: rgba(18, 20, 24, 0.09);
+  --chart-axis: #4b525c;
+  --heat-0: #dfddd7;
+  --heat-1: #cbbec0;
+  --heat-2: #a96d74;
+  --heat-3: #b02835;
+  --heat-4: #8d0f1d;
+  --heat-warn: #a85b00;
+  --track-bg: rgba(18, 20, 24, 0.11);
+  --scrollbar-thumb: rgba(18, 20, 24, 0.24);
+  --scrollbar-hover: rgba(196, 24, 42, 0.45);
+}

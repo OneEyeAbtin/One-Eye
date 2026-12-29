@@ -1,0 +1,40 @@
+{
+  "exe": "D:\\one-eye\\best-run-profiles\\engines\\polystrata-18\\strata-poly.exe",
+  "args": [
+    "--model", "E:\\Hermes3.6-35B-A3B-Uncensored-Genesis-APEX-Mini.gguf",
+    "--max-context", "65536",
+    "--expert-profile", "D:\\one-eye\\best-run-profiles\\profiles\\expert-profile-hermes36.txt",
+    "--vram-reserve-mib", "256",
+    "--vram-pool",
+    "--threads", "8",
+    "--no-draft",
+    "--basinkv",
+    "--basinkv-index", "sphere",
+    "--basinkv-kv-quant", "wht_int4"
+  ],
+  "cwd": "D:\\one-eye\\PolyStrata\\terminal",
+  "tokenizer": "D:\\one-eye\\best-run-profiles\\tok-hermes36\\tokenizer",
+  "model_name": "hermes3.6-35b-a3b-genesis-apex",
+  "display_name": "Hermes3.6-35B-A3B-Uncensored-Genesis-APEX-Mini (poly.18 64K BasinKV)",
+  "arch": "qwen35moe",
+  "log": "D:\\one-eye\\best-run-profiles\\logs\\srv-hermes36-35b.log",
+  "lib_dirs": [
+    "D:\\one-eye\\PolyStrata\\terminal\\.venv\\Lib\\site-packages\\nvidia\\cu13\\bin\\x86_64"
+  ],
+  "port": 8080,
+  "gpu": 0,
+  "env": {
+    "STRATA_RAM_KEEP_GIB": "1",
+    "STRATA_ROUTE_TAIL_SKIP": "0",
+    "STRATA_ROUTE_PRIOR": "0",
+    "STRATA_PREFILL_CPU_SHARE": "0"
+  },
+  "api_monitor": true,
+  "sampling": {
+    "temperature": 0.72,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0,
+    "repetition_penalty": 1.05
+  }
+}

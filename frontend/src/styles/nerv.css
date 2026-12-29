@@ -1,0 +1,230 @@
+/* ═══════════════════════════════════════════════════════════════
+   NERV // MAGI-01 Bridge — Powered by @mdrbx/nerv-ui (MIT, v2.0.1)
+   Strictly scoped under .nerv-shell so primary ONE-EYE (/) has ZERO leak.
+   ═══════════════════════════════════════════════════════════════ */
+
+@import '@mdrbx/nerv-ui/styles.css';
+
+/* Map our embedded OneEyeChatConsole & compact mission grid cleanly to whichever
+   @mdrbx/nerv-ui theme is active (original / wille / modern / mono / blueprint). */
+.nerv-chat-host {
+  --bg-chassis: var(--nerv-bg);
+  --bg-surface: var(--nerv-surface);
+  --bg-well: var(--nerv-bg-elevated);
+  --bg-elevated: var(--nerv-surface-2);
+  --bg-active: var(--nerv-accent-soft);
+  --border-subtle: var(--nerv-border-soft);
+  --border-default: var(--nerv-border);
+  --border-strong: var(--nerv-accent);
+  --ink-primary: var(--nerv-ink-strong);
+  --ink-secondary: var(--nerv-ink);
+  --ink-muted: var(--nerv-ink-muted);
+  --ink-inverse: var(--nerv-accent-ink);
+  --signal-accent: var(--nerv-accent);
+  --signal-accent-dim: var(--nerv-accent-soft);
+  --signal-ok: var(--nerv-nominal);
+  --signal-ok-dim: var(--nerv-nominal-soft);
+  --signal-warn: var(--nerv-warning);
+  --signal-warn-dim: var(--nerv-warning-soft);
+  --signal-err: var(--nerv-alert);
+  --signal-err-dim: var(--nerv-alert-soft);
+  --reactor-void: var(--nerv-bg);
+  --track-bg: var(--nerv-surface-2);
+}
+
+.nerv-route-root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  /* clip (NOT hidden!) preserves position: sticky for MAGI NEURAL COMMS while preventing horizontal scroll */
+  overflow-x: clip;
+}
+
+.nerv-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--nerv-border-strong);
+  background: var(--nerv-bg-elevated);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.nerv-main-grid {
+  flex: 1;
+  width: 100%;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 0.7rem 1rem 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: stretch;
+}
+
+@media (min-width: 1120px) {
+  .nerv-main-grid {
+    grid-template-columns: minmax(0, 1.48fr) minmax(400px, 0.92fr);
+    align-items: stretch;
+  }
+}
+
+.nerv-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.nerv-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+  align-items: stretch;
+}
+
+@media (min-width: 780px) {
+  .nerv-pair {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  }
+}
+
+/* Force paired @mdrbx/nerv-ui cards (SystemMap + PatternSpectrum, HexField + PlugDepthGauge, etc.)
+   to align flush bottom-to-bottom with zero empty void underneath shorter panels. */
+.nerv-pair > * {
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.nerv-pair > * > .nerv-card,
+.nerv-pair > .nerv-card {
+  flex: 1 1 0%;
+  height: 100%;
+}
+
+.nerv-stats-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+@media (min-width: 780px) {
+  .nerv-stats-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.nerv-missions-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .nerv-missions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .nerv-missions-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.nerv-mission-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--nerv-border-soft);
+  background: var(--nerv-bg-elevated);
+  cursor: pointer;
+  transition: border-color 110ms ease, background-color 110ms ease;
+}
+
+.nerv-mission-item[data-armed='true'] {
+  border-color: var(--nerv-accent);
+  background: var(--nerv-accent-soft);
+}
+
+.nerv-mission-item[data-live='true'] {
+  border-color: var(--nerv-nominal);
+  background: var(--nerv-nominal-soft);
+}
+
+.nerv-select-ctrl {
+  background: var(--nerv-bg);
+  color: var(--nerv-accent);
+  border: 1px solid var(--nerv-border);
+  padding: 0.28rem 0.5rem;
+  font-family: var(--nerv-font-mono);
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+/* Right-hand column must stretch to full grid height so its sticky child travels smoothly all the way down */
+.nerv-chat-host {
+  display: block;
+  min-width: 0;
+  height: 100%;
+}
+
+.nerv-chat-panel {
+  display: flex;
+  flex-direction: column;
+  height: 620px;
+  min-height: 540px;
+}
+
+@media (min-width: 1120px) {
+  .nerv-chat-panel {
+    position: sticky;
+    top: 4.1rem;
+    height: calc(100vh - 5.1rem);
+    max-height: calc(100vh - 5.1rem);
+    min-height: 520px;
+  }
+}
+
+/* Crucial @mdrbx/nerv-ui Card flex override: .nerv-card-body defaults to block, which squished
+   OneEyeChatConsole into the top half leaving an empty dark void underneath the composer! */
+.nerv-chat-panel .nerv-card {
+  flex: 1 1 0%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.nerv-chat-panel .nerv-card-body {
+  padding: 0;
+  flex: 1 1 0%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.nerv-chat-panel .nerv-card-body > div {
+  flex: 1 1 0%;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.nerv-chat-panel .nerv-card-body section {
+  flex: 1 1 0%;
+  height: 100% !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}

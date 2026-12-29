@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ONE-EYE // KAKUGAN NEURAL CORE</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      background: #040406;
+      color: #f4f1f0;
+      font-family: "JetBrains Mono", "Consolas", monospace;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+    .wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 18px;
+      text-align: center;
+    }
+    .ring {
+      width: 88px; height: 88px; border-radius: 50%;
+      border: 2px solid rgba(255, 30, 56, 0.25);
+      border-top-color: #ff1e38;
+      box-shadow: 0 0 32px rgba(255, 30, 56, 0.35), inset 0 0 22px rgba(255, 30, 56, 0.18);
+      animation: spin 1.15s cubic-bezier(.45,.05,.55,.95) infinite;
+      position: relative;
+      display: grid; place-items: center;
+    }
+    .pupil {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: radial-gradient(circle at 38% 36%, #ff5c38 0%, #ff1e38 45%, #060406 72%);
+      box-shadow: 0 0 18px rgba(255, 30, 56, 0.85);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .title {
+      font-size: 16px; letter-spacing: 0.26em; font-weight: 700;
+      color: #f4f1f0;
+    }
+    .sub {
+      font-size: 11px; letter-spacing: 0.12em; color: #8c8284;
+    }
+    .bar {
+      width: 220px; height: 2px; background: rgba(255, 255, 255, 0.08);
+      overflow: hidden; position: relative;
+    }
+    .bar::after {
+      content: ""; position: absolute; left: -40%; top: 0; width: 40%; height: 100%;
+      background: linear-gradient(90deg, transparent, #ff1e38, #ff5c38, transparent);
+      animation: sweep 1.2s ease-in-out infinite;
+    }
+    @keyframes sweep { 0% { left: -40%; } 100% { left: 100%; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="ring"><div class="pupil"></div></div>
+    <div class="title">ONE-EYE</div>
+    <div class="bar"></div>
+    <div id="status" class="sub">INITIALIZING RUST NATIVE CORE · 127.0.0.1:8787</div>
+  </div>
+  <script>
+    const statusEl = document.getElementById('status');
+    let attempts = 0;
+    async function poll() {
+      attempts++;
+      try {
+        if (window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke) {
+          const buildId = await window.__TAURI__.core.invoke('native_backend_health');
+          if (buildId) {
+            statusEl.textContent = 'LINK ONLINE · ' + buildId;
+            window.location.replace('http://127.0.0.1:8787/');
+            return;
+          }
+        } else {
+          const r = await fetch('http://127.0.0.1:8787/api/health', { cache: 'no-store' });
+          if (r.ok) {
+            const j = await r.json();
+            statusEl.textContent = 'LINK ONLINE · ' + (j.build_id || 'READY');
+            window.location.replace('http://127.0.0.1:8787/');
+            return;
+          }
+        }
+      } catch (_) {}
+      if (attempts > 4) {
+        statusEl.textContent = 'WARMING NEURAL VOICE & TELEMETRY (' + attempts + ')...';
+      }
+      setTimeout(poll, 250);
+    }
+    poll();
+  </script>
+</body>
+</html>

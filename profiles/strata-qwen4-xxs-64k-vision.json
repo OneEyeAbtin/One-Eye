@@ -1,0 +1,68 @@
+{
+  "exe": "D:\\one-eye\\best-run-profiles\\engines\\polystrata-18\\strata-poly.exe",
+  "args": [
+    "--model",
+    "D:\\models\\qwen4\\Qwen4-35B-A3B-Unbound-RCO-IQ3_XXS-00001-of-00002.gguf",
+    "--max-context",
+    "65536",
+    "--expert-profile",
+    "D:\\one-eye\\best-run-profiles\\profiles\\expert-profile-qwen4-xxs.txt",
+    "--conversation-cache-mib",
+    "auto",
+    "--vram-reserve-mib",
+    "256",
+    "--vram-pool",
+    "--threads",
+    "8",
+    "--kv",
+    "nvfp4",
+    "--hc-fp8",
+    "--draft-head-q4",
+    "--draft-vocab-file",
+    "D:\\one-eye\\PolyStrata\\terminal\\data\\draft_vocab_en.bin",
+    "--mtp-window",
+    "6",
+    "--expert-swaps",
+    "32",
+    "--leviathan"
+  ],
+  "cwd": "D:\\one-eye\\PolyStrata\\terminal",
+  "tokenizer": "D:\\one-eye\\best-run-profiles\\tok-qwen4",
+  "model_name": "qwen4-35b-a3b-xxs-64k-vision",
+  "display_name": "Qwen4-35B-A3B-Unbound-RCO-IQ3_XXS (poly.18 64K NVFP4 + CPU Elastic Vision)",
+  "arch": "qwen4exp",
+  "log": "D:\\one-eye\\best-run-profiles\\logs\\srv-qwen4-64k-vision.log",
+  "lib_dirs": [
+    "D:\\one-eye\\PolyStrata\\terminal\\.venv\\Lib\\site-packages\\nvidia\\cu13\\bin\\x86_64"
+  ],
+  "port": 8080,
+  "gpu": 0,
+  "vision": {
+    "exe": "D:\\one-eye\\best-run-profiles\\engines\\polystrata-18\\strata-vision.exe",
+    "mmproj": "D:\\one-eye\\best-run-profiles\\mmproj-Qwen4-35B-A3B-Vision-BF16.gguf",
+    "model": "D:\\models\\qwen4\\Qwen4-35B-A3B-Unbound-RCO-IQ3_XXS-00001-of-00002.gguf",
+    "gpu": false,
+    "threads": 8,
+    "max_tokens": 512,
+    "elastic": true,
+    "elastic_idle_s": 120
+  },
+  "env": {
+    "STRATA_RAM_KEEP_GIB": "1",
+    "STRATA_QWEN4_PLE_AHEAD": "1",
+    "STRATA_IO_THREADS": "64",
+    "STRATA_POLY_TRIM_STACK": "0",
+    "STRATA_ROUTE_TAIL_SKIP": "0",
+    "STRATA_ROUTE_PRIOR": "0",
+    "STRATA_KVA": "0",
+    "STRATA_PREFILL_CPU_SHARE": "0"
+  },
+  "reasoning_effort": "medium",
+  "api_monitor": true,
+  "sampling": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0
+  }
+}

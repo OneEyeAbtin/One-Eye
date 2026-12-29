@@ -1,0 +1,51 @@
+# Dependencies & build artifacts
+node_modules/
+frontend/dist/
+desktop-rust/target/
+desktop-rust/.cargo/
+desktop-rust/tools/
+*.exe
+*.dll
+*.pdb
+*.msi
+*.nsis
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+_runtime/
+backups/
+
+# Models, weights, voice samples & private prompts
+*.gguf
+*.onnx
+*.onnx.data
+*.bin
+*.pth
+*.pt
+*.safetensors
+*.tzf
+*.tzf.gz
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.m4a
+voices/
+engines/
+prompts/opus_56_*.txt
+prompts/opus_56_*.md
+
+# Secrets, logs & OS clutter
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
