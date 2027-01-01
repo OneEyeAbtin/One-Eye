@@ -19,7 +19,7 @@ use windows_sys::Win32::System::JobObjects::{
 };
 
 pub const BACKEND_PORT: u16 = 8787;
-pub const EXPECTED_BUILD_ID: &str = "sprint27-oneeye";
+pub const EXPECTED_BUILD_ID: &str = "sprint28-oneeye";
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 pub struct BackendSupervisor {
@@ -116,14 +116,36 @@ impl BackendSupervisor {
     }
 
     fn resolve_python_exe() -> PathBuf {
-        let known = std::env::var_os("LOCALAPPDATA").map(|d| PathBuf::from(d).join(r"Programs\Python\Python312\python.exe")).unwrap_or_else(|| PathBuf::from("python"));
-        if known.exists() {
-            return known;
+        if let Ok(local_app_data) = std::env::var("LOCALAPPDATA") {
+            let user_py = PathBuf::from(local_app_data)
+                .join("Programs")
+                .join("Python")
+                .join("Python312")
+                .join("python.exe");
+            if user_py.exists() {
+                return user_py;
+            }
         }
         PathBuf::from("python")
     }
 
-    /// Ensure the sprint27-oneeye backend is listening on 127.0.0.1:8787.
+    fn boot_log_stdio() -> (Stdio, Stdio) {
+        let log_path = std::env::temp_dir().join("one-eye-backend-boot.log");
+        if let Ok(f) = std::fs::OpenOptions::new()
+            .create(true)
+            .write(true)
+            .truncate(true)
+            .open(&log_path)
+        {
+            if let Ok(f_err) = f.try_clone() {
+                return (Stdio::from(f), Stdio::from(f_err));
+            }
+            return (Stdio::null(), Stdio::from(f));
+        }
+        (Stdio::null(), Stdio::null())
+    }
+
+    /// Ensure the sprint28-oneeye backend is listening on 127.0.0.1:8787.
     /// If already healthy with the current build_id, attaches cleanly without restarting.
     /// Otherwise spawns uvicorn silently inside our Win32 Job Object.
     pub fn ensure_started(&self) {
@@ -147,6 +169,7 @@ impl BackendSupervisor {
 
         let work_dir = Self::resolve_cockpit_dir();
         let py = Self::resolve_python_exe();
+        let (out_io, err_io) = Self::boot_log_stdio();
 
         if let Ok(child) = Command::new(py)
             .args([
@@ -158,11 +181,13 @@ impl BackendSupervisor {
                 "--port",
                 "8787",
             ])
-            .current_dir(work_dir)
+            .env("PYTHONPATH", &work_dir)
+            .env("PYTHONUNBUFFERED", "1")
+            .current_dir(&work_dir)
             .creation_flags(CREATE_NO_WINDOW)
             .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
+            .stdout(out_io)
+            .stderr(err_io)
             .spawn()
         {
             #[cfg(windows)]

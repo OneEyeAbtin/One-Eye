@@ -295,13 +295,16 @@ export function HeaderBar() {
               >
                 <Palette className="w-3.5 h-3.5" style={{ color: 'var(--signal-accent)' }} />
                 <span className="hidden xl:inline">{activeThemeMeta.label}</span>
-                <ChevronDown className="w-3 h-3" style={{ color: 'var(--ink-muted)' }} />
+                <ChevronDown
+                  className="w-3 h-3 transition-transform duration-200 ease-out"
+                  style={{ color: 'var(--ink-muted)', transform: themeMenuOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
+                />
               </button>
 
               {themeMenuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-1.5 w-[336px] max-w-[92vw] rounded-[6px] p-1.5 z-50 border grid grid-cols-2 gap-1"
+                  className="popover-enter absolute right-0 mt-1.5 w-[336px] max-w-[92vw] rounded-[6px] p-1.5 z-50 border grid grid-cols-2 gap-1"
                   style={{
                     backgroundColor: 'var(--bg-elevated)',
                     borderColor: 'var(--border-default)',

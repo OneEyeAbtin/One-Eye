@@ -12,6 +12,7 @@ class PiOpenTerminalRequest(BaseModel):
     cwd: str | None = None
     initial_prompt: str | None = None
     model_id: str | None = None
+    thinking: str | None = None
     dry_run: bool = False
 
 
@@ -24,6 +25,7 @@ class PiRunRequest(BaseModel):
     prompt: str = Field(..., min_length=1, max_length=16000)
     cwd: str | None = None
     model_id: str | None = None
+    thinking: str | None = None
     history: list[PiHistoryMessage] = Field(default_factory=list)
 
 
@@ -33,6 +35,7 @@ async def pi_open_terminal(request: Request, body: PiOpenTerminalRequest):
         cwd=body.cwd,
         initial_prompt=body.initial_prompt,
         model_id=body.model_id,
+        thinking=body.thinking,
         dry_run=body.dry_run,
     )
 
@@ -44,6 +47,7 @@ async def pi_run(request: Request, body: PiRunRequest):
             prompt=body.prompt,
             cwd=body.cwd,
             model_id=body.model_id,
+            thinking=body.thinking,
             history=[m.model_dump() for m in body.history],
         ),
         media_type="text/event-stream",

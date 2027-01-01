@@ -1,4 +1,7 @@
 import type {
+  ChatSessionRecord,
+  ChatSessionSummary,
+  ChatTurn,
   EngineInfo,
   EngineKind,
   EngineTelemetry,
@@ -211,7 +214,7 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
-  piOpenTerminal: (payload: { cwd?: string; initial_prompt?: string; model_id?: string; dry_run?: boolean }) =>
+  piOpenTerminal: (payload: { cwd?: string; initial_prompt?: string; model_id?: string; thinking?: string; dry_run?: boolean }) =>
     requestJson<{ ok: boolean; launched?: boolean; cwd?: string; model_id?: string; message?: string }>(
       '/api/pi/open-terminal',
       { method: 'POST', body: JSON.stringify(payload) },
@@ -219,6 +222,26 @@ export const api = {
   piStop: () =>
     requestJson<{ ok: boolean; stopped?: boolean; pid?: number; message?: string }>('/api/pi/stop', {
       method: 'POST',
+    }),
+  chatsList: () => requestJson<{ chats: ChatSessionSummary[] }>('/api/chats'),
+  chatGet: (id: string) => requestJson<ChatSessionRecord>(`/api/chats/${encodeURIComponent(id)}`),
+  chatSave: (
+    id: string,
+    payload: {
+      title?: string;
+      persona: string;
+      thinking_effort: string;
+      pi_mode: boolean;
+      turns: ChatTurn[];
+    },
+  ) =>
+    requestJson<{ ok: boolean; chat: ChatSessionSummary }>(`/api/chats/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  chatDelete: (id: string) =>
+    requestJson<{ ok: boolean; deleted_id: string }>(`/api/chats/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
     }),
   webSearch: (query: string, maxResults = 6) =>
     requestJson<WebSearchResponse>('/api/web/search', {
@@ -444,6 +467,7 @@ export async function streamPiRun(
     prompt: string;
     cwd?: string;
     model_id?: string;
+    thinking?: string;
     history?: Array<{ role: string; content: string }>;
   },
   onEvent: (evt: PiStreamEvent) => void,

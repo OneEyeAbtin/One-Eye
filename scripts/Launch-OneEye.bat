@@ -4,7 +4,7 @@ setlocal EnableExtensions
 set "APP_DIR=%~dp0.."
 set "PY=%LOCALAPPDATA%\Programs\Python\Python312\python.exe"
 set "URL=http://127.0.0.1:8787"
-set "WANT_BUILD=sprint27-oneeye"
+set "WANT_BUILD=sprint28-oneeye"
 
 if /I "%~1"=="--restart" (
   echo [RESTART] Stopping existing :8787 listener...

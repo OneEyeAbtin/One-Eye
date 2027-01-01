@@ -21,7 +21,7 @@ def test_list_prompts_has_all_four_and_sane_token_counts():
     assert by_id["opus-hybrid"]["recommended"] is True
     # Reference copy exists; Downloads source untouched
     assert (PROMPTS_DIR / "opus_56_full_reference.txt").is_file()
-    dl = Path(r"D:\one-eye\prompts\reference_prompt.txt")
+    dl = Path(r"%USERPROFILE%\Downloads\CLAUDE-OPUS-5.6-WEB.txt")
     if dl.is_file():
         assert dl.stat().st_size == 385413
 
@@ -54,11 +54,12 @@ def test_put_prompt_custom_roundtrip_and_path_guard():
 
 
 def test_bench_runner_prompt_resolution_includes_live_date_and_active_tools():
+    from datetime import date
     p_hyb = _build_one_eye_system_prompt(["web_search", "hf_models", "system_telemetry"], prompt_id="opus-hybrid")
     assert "Anti-Sycophancy" in p_hyb or "Accountability without self-abasement" in p_hyb
     assert "[Live Runtime Context]" in p_hyb
     assert "web_search" in p_hyb and "hf_models" in p_hyb and "system_telemetry" in p_hyb
-    assert "2026-" in p_hyb
+    assert f"{date.today().year}-" in p_hyb
 
     p_no_tools = _build_one_eye_system_prompt([], prompt_id="one-eye")
     assert "No external tools are enabled" in p_no_tools

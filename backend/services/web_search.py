@@ -1,6 +1,7 @@
 """Async live Web Search (DuckDuckGo HTML/Lite + Instant Answer/Wikipedia fallback + optional Brave/Tavily) and SSRF-safe page reader."""
 from __future__ import annotations
 
+import base64
 import html
 import ipaddress
 import os
@@ -48,7 +49,21 @@ def _unwrap_ddg_url(href: str) -> str:
     return raw
 
 
-def _is_ip_blocked(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+_VPN_FAKE_IP_NETS = (
+    ipaddress.ip_network("127.128.0.0/9"),  # Clash / Sing-box / v2ray / WireGuard Windows TUN Fake-IP
+    ipaddress.ip_network("198.18.0.0/15"),  # RFC 2544 TUN Fake-IP pool
+)
+
+
+def _is_vpn_fake_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    if isinstance(ip, ipaddress.IPv4Address):
+        return any(ip in net for net in _VPN_FAKE_IP_NETS)
+    return False
+
+
+def _is_ip_blocked(ip: ipaddress.IPv4Address | ipaddress.IPv6Address, allow_vpn_fake: bool = False) -> bool:
+    if allow_vpn_fake and _is_vpn_fake_ip(ip):
+        return False
     return (
         ip.is_private
         or ip.is_loopback
@@ -60,7 +75,11 @@ def _is_ip_blocked(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
 
 
 def validate_public_url(url: str) -> tuple[bool, str]:
-    """Validate URL is http(s) and resolves exclusively to public routable IPs (SSRF guard)."""
+    """Validate URL is http(s) and resolves exclusively to public routable IPs (SSRF guard).
+
+    Literal private/loopback IPs are ALWAYS blocked; resolved VPN TUN Fake-IPs
+    (127.128.0.0/9, 198.18.0.0/15) are permitted only for genuine public FQDNs.
+    """
     try:
         parsed = urlparse((url or "").strip())
     except Exception as exc:
@@ -70,19 +89,21 @@ def validate_public_url(url: str) -> tuple[bool, str]:
     host = (parsed.hostname or "").strip().lower()
     if not host:
         return False, "Missing hostname."
-    if host in _BLOCKED_HOSTNAMES or host.endswith(".local") or host.endswith(".localhost"):
+    if host in _BLOCKED_HOSTNAMES or host.endswith(".local") or host.endswith(".localhost") or host.endswith(".internal"):
         return False, f"Blocked internal hostname: {host}"
 
-    # Reject literal private/loopback IPs directly
+    # Reject ALL literal private/loopback/fake IPs directly (strict SSRF guard)
     try:
         ip_lit = ipaddress.ip_address(host.strip("[]"))
-        if _is_ip_blocked(ip_lit):
+        if _is_ip_blocked(ip_lit, allow_vpn_fake=False):
             return False, f"Blocked non-public IP address: {host}"
         return True, ""
     except ValueError:
         pass
 
-    # Resolve DNS and ensure EVERY returned IP is public
+    is_public_fqdn = "." in host and not host.endswith((".local", ".localhost", ".internal", ".lan", ".home"))
+
+    # Resolve DNS and ensure EVERY returned IP is public (or a valid TUN Fake-IP for a public FQDN)
     try:
         infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80), type=socket.SOCK_STREAM)
     except socket.gaierror as exc:
@@ -96,7 +117,7 @@ def validate_public_url(url: str) -> tuple[bool, str]:
             ip_obj = ipaddress.ip_address(ip_str)
         except ValueError:
             continue
-        if _is_ip_blocked(ip_obj):
+        if _is_ip_blocked(ip_obj, allow_vpn_fake=is_public_fqdn):
             return False, f"Blocked resolved non-public IP {ip_str} for {host}"
     return True, ""
 
@@ -254,6 +275,60 @@ def parse_ddg_lite(body: str, max_results: int = 6) -> list[WebSearchResult]:
     return parser.results[:max_results]
 
 
+_BING_ALGO_RE = re.compile(r'<li[^>]+class="[^"]*\bb_algo\b[^"]*"[^>]*>(.*?)</li>', re.S | re.I)
+_BING_LINK_RE = re.compile(r'<h2[^>]*>.*?<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', re.S | re.I)
+_BING_SNIP_RE = re.compile(r'<p[^>]*>(.*?)</p>', re.S | re.I)
+_TAG_RE = re.compile(r"<[^>]+>")
+
+
+def _unwrap_bing_url(href: str) -> str:
+    raw = html.unescape((href or "").strip())
+    if not raw:
+        return ""
+    try:
+        p = urlparse(raw)
+        if "bing.com" in (p.hostname or "") and p.path.startswith("/ck/a"):
+            u_param = parse_qs(p.query).get("u", [""])[0]
+            if u_param.startswith("a1"):
+                b64 = u_param[2:] + "=" * (-len(u_param[2:]) % 4)
+                decoded = base64.urlsafe_b64decode(b64).decode("utf-8", errors="ignore")
+                if decoded.startswith(("http://", "https://")):
+                    return decoded
+    except Exception:
+        pass
+    return raw
+
+
+def parse_bing_html(body: str, max_results: int = 6) -> list[WebSearchResult]:
+    """Parse Bing HTML organic results (`li.b_algo`) with automatic ck/a base64 URL unwrapping."""
+    results: list[WebSearchResult] = []
+    seen: set[str] = set()
+    for block in _BING_ALGO_RE.findall(body or ""):
+        lm = _BING_LINK_RE.search(block)
+        if not lm:
+            continue
+        url = _unwrap_bing_url(lm.group(1))
+        if not url.startswith(("http://", "https://")) or url in seen:
+            continue
+        title = _clean_text(_TAG_RE.sub("", lm.group(2)))
+        if not title:
+            continue
+        sm = _BING_SNIP_RE.search(block)
+        snip = _clean_text(_TAG_RE.sub("", sm.group(1))) if sm else ""
+        seen.add(url)
+        results.append(
+            WebSearchResult(
+                title=title,
+                url=url,
+                snippet=snip,
+                domain=_extract_domain(url),
+            )
+        )
+        if len(results) >= max_results:
+            break
+    return results
+
+
 def extract_page_text(body: str, max_chars: int = 6000) -> tuple[str, str, bool]:
     parser = _PageTextExtractor()
     parser.feed(body)
@@ -384,9 +459,47 @@ async def _search_ddg_ia_and_wiki(client: httpx.AsyncClient, query: str, max_res
 
 _DDG_LOCK: dict[int, tuple] = {}
 _DDG_LAST_TS: float = 0.0
+_DDG_COOLDOWN_UNTIL: float = 0.0
+_SEARCH_CACHE: dict[tuple[str, int], tuple[float, WebSearchResponse]] = {}
+_SEARCH_CACHE_TTL_S = 300.0
 
 
-async def _ddg_throttle(min_gap_s: float = 0.42) -> None:
+def _search_bing_primp_sync(query: str, max_results: int) -> list[WebSearchResult]:
+    """Run Bing HTML search via primp (Rust BoringSSL Chrome TLS) to bypass Python OpenSSL EOF drops."""
+    try:
+        import primp  # type: ignore[import-not-found]
+        c = primp.Client(impersonate="random", timeout=8)
+        r = c.get("https://www.bing.com/search", params={"q": query, "setlang": "en-US"})
+        if r.status_code == 200 and "b_algo" in r.text:
+            return parse_bing_html(r.text, max_results)
+    except Exception:
+        pass
+    return []
+
+
+async def _search_bing_html(client: httpx.AsyncClient, query: str, max_results: int) -> list[WebSearchResult]:
+    import asyncio
+    # Prefer primp (Rust BoringSSL Chrome TLS — 899ms HTTP 200, immune to Python OpenSSL EOF drops on VPN!)
+    res = await asyncio.to_thread(_search_bing_primp_sync, query, max_results)
+    if res:
+        return res
+    for _ in range(2):
+        try:
+            r = await client.get(
+                "https://www.bing.com/search",
+                params={"q": query, "setlang": "en-US"},
+            )
+            if r.status_code == 200 and "b_algo" in r.text:
+                parsed = parse_bing_html(r.text, max_results)
+                if parsed:
+                    return parsed
+            break
+        except (httpx.ConnectError, httpx.TimeoutException, httpx.RemoteProtocolError):
+            continue
+    return []
+
+
+async def _ddg_throttle(min_gap_s: float = 0.55) -> None:
     """Serialize & space DuckDuckGo requests slightly so parallel tool calls don't trigger 202/429 throttling."""
     import asyncio
     global _DDG_LAST_TS
@@ -405,30 +518,49 @@ async def _ddg_throttle(min_gap_s: float = 0.42) -> None:
         _DDG_LAST_TS = time.monotonic()
 
 
+def _cache_put(key: tuple[str, int], resp: WebSearchResponse) -> WebSearchResponse:
+    if len(_SEARCH_CACHE) >= 128:
+        oldest = min(_SEARCH_CACHE.items(), key=lambda kv: kv[1][0])[0]
+        _SEARCH_CACHE.pop(oldest, None)
+    _SEARCH_CACHE[key] = (time.monotonic(), resp)
+    return resp
+
+
 async def search_web(query: str, max_results: int = 6) -> WebSearchResponse:
-    """Run live web search with automatic provider fallback."""
+    """Run live web search with automatic multi-engine failover (DDG HTML ↔ Bing HTML → DDG Lite → Wikipedia)."""
+    global _DDG_COOLDOWN_UNTIL
     q = (query or "").strip()
     if not q:
         return WebSearchResponse(ok=False, query=q, provider="none", error="Empty search query.")
+
+    cache_key = (q.lower(), max_results)
+    cached = _SEARCH_CACHE.get(cache_key)
+    if cached and (time.monotonic() - cached[0]) < _SEARCH_CACHE_TTL_S:
+        return cached[1].model_copy(update={"elapsed_ms": 0.2})
 
     t0 = time.perf_counter()
     headers = {"User-Agent": _USER_AGENT, "Accept-Language": "en-US,en;q=0.9"}
     last_err: str | None = None
 
-    async with httpx.AsyncClient(timeout=httpx.Timeout(10.0, connect=6.0), headers=headers, follow_redirects=True) as client:
+    async with httpx.AsyncClient(
+        timeout=httpx.Timeout(8.0, connect=5.0),
+        headers=headers,
+        follow_redirects=True,
+        trust_env=True,
+    ) as client:
         # Optional keyed providers (Brave / Tavily)
         brave_key = os.environ.get("BRAVE_API_KEY", "").strip()
         if brave_key:
             try:
                 res = await _search_brave(client, q, max_results, brave_key)
                 if res:
-                    return WebSearchResponse(
+                    return _cache_put(cache_key, WebSearchResponse(
                         ok=True,
                         query=q,
                         provider="brave",
                         elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 1),
                         results=res,
-                    )
+                    ))
             except Exception as exc:
                 last_err = f"brave: {exc}"
 
@@ -437,70 +569,93 @@ async def search_web(query: str, max_results: int = 6) -> WebSearchResponse:
             try:
                 res = await _search_tavily(client, q, max_results, tavily_key)
                 if res:
-                    return WebSearchResponse(
+                    return _cache_put(cache_key, WebSearchResponse(
                         ok=True,
                         query=q,
                         provider="tavily",
                         elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 1),
                         results=res,
-                    )
+                    ))
             except Exception as exc:
                 last_err = f"tavily: {exc}"
 
-        # Primary zero-key: DuckDuckGo HTML (throttled + 1 retry)
-        for _attempt in range(2):
-            try:
-                await _ddg_throttle(0.42)
-                r = await client.post("https://html.duckduckgo.com/html/", data={"q": q, "kl": "us-en"})
-                if r.status_code == 200 and "result__a" in r.text:
-                    res = parse_ddg_html(r.text, max_results)
-                    if res:
-                        return WebSearchResponse(
-                            ok=True,
-                            query=q,
-                            provider="duckduckgo-html",
-                            elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 1),
-                            results=res,
-                        )
-                elif r.status_code != 200:
-                    last_err = f"duckduckgo-html HTTP {r.status_code}"
+        # Primary zero-key: DuckDuckGo HTML (retry once on transient VPN ConnectError/Timeout;
+        # immediate 60s circuit-breaker to Bing HTML if DDG returns HTTP 202/429!)
+        if time.monotonic() >= _DDG_COOLDOWN_UNTIL:
+            for _attempt in range(2):
+                try:
+                    await _ddg_throttle(0.55)
+                    r = await client.post("https://html.duckduckgo.com/html/", data={"q": q, "kl": "us-en"})
+                    if r.status_code == 200 and "result__a" in r.text:
+                        res = parse_ddg_html(r.text, max_results)
+                        if res:
+                            return _cache_put(cache_key, WebSearchResponse(
+                                ok=True,
+                                query=q,
+                                provider="duckduckgo-html",
+                                elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 1),
+                                results=res,
+                            ))
+                        break
+                    elif r.status_code in (202, 403, 429):
+                        _DDG_COOLDOWN_UNTIL = time.monotonic() + 60.0
+                        last_err = f"duckduckgo-html HTTP {r.status_code} (switched to Bing)"
+                        break
+                    else:
+                        last_err = f"duckduckgo-html HTTP {r.status_code}"
+                        break
+                except (httpx.ConnectError, httpx.TimeoutException, httpx.RemoteProtocolError) as exc:
+                    last_err = f"duckduckgo-html: {type(exc).__name__}"
                     continue
-                break
-            except Exception as exc:
-                last_err = f"duckduckgo-html: {type(exc).__name__}: {exc}"
+                except Exception as exc:
+                    last_err = f"duckduckgo-html: {type(exc).__name__}: {exc}"
+                    break
 
-        # Fallback 1: DuckDuckGo Lite (throttled + 1 retry)
-        for _attempt in range(2):
+        # Fallback 1 (High-Reliability): Bing HTML Search (immune to DDG HTTP 202 bursts!)
+        try:
+            res = await _search_bing_html(client, q, max_results)
+            if res:
+                return _cache_put(cache_key, WebSearchResponse(
+                    ok=True,
+                    query=q,
+                    provider="bing-html",
+                    elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 1),
+                    results=res,
+                ))
+        except Exception as exc:
+            last_err = f"bing-html: {type(exc).__name__}: {exc}"
+
+        # Fallback 2: DuckDuckGo Lite (only when DDG isn't in 202 cooldown)
+        if time.monotonic() >= _DDG_COOLDOWN_UNTIL:
             try:
-                await _ddg_throttle(0.42)
+                await _ddg_throttle(0.55)
                 r = await client.post("https://lite.duckduckgo.com/lite/", data={"q": q, "kl": "us-en"})
                 if r.status_code == 200 and "result-link" in r.text:
                     res = parse_ddg_lite(r.text, max_results)
                     if res:
-                        return WebSearchResponse(
+                        return _cache_put(cache_key, WebSearchResponse(
                             ok=True,
                             query=q,
                             provider="duckduckgo-lite",
                             elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 1),
                             results=res,
-                        )
-                elif r.status_code != 200:
+                        ))
+                elif r.status_code in (202, 403, 429):
+                    _DDG_COOLDOWN_UNTIL = time.monotonic() + 60.0
                     last_err = f"duckduckgo-lite HTTP {r.status_code}"
-                    continue
-                break
             except Exception as exc:
                 last_err = f"duckduckgo-lite: {type(exc).__name__}: {exc}"
 
-        # Fallback 2: DuckDuckGo Instant Answer + Wikipedia API (short timeout)
+        # Fallback 3: DuckDuckGo Instant Answer + Wikipedia API
         res = await _search_ddg_ia_and_wiki(client, q, max_results)
         if res:
-            return WebSearchResponse(
+            return _cache_put(cache_key, WebSearchResponse(
                 ok=True,
                 query=q,
                 provider="duckduckgo-ia+wikipedia",
                 elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 1),
                 results=res,
-            )
+            ))
 
     return WebSearchResponse(
         ok=False,
@@ -543,8 +698,15 @@ async def fetch_page_text(url: str, max_chars: int = 8000) -> WebFetchResponse:
             cur_url = target
             resp: httpx.Response | None = None
             for _ in range(5):
-                resp = await client.get(cur_url)
-                if resp.status_code in (301, 302, 303, 307, 308):
+                # Retry once on transient VPN/TUN socket drop
+                for _try in range(2):
+                    try:
+                        resp = await client.get(cur_url)
+                        break
+                    except (httpx.ConnectError, httpx.TimeoutException, httpx.RemoteProtocolError):
+                        if _try == 1:
+                            raise
+                if resp is not None and resp.status_code in (301, 302, 303, 307, 308):
                     loc = resp.headers.get("location")
                     if not loc:
                         break
@@ -599,12 +761,13 @@ async def fetch_page_text(url: str, max_chars: int = 8000) -> WebFetchResponse:
                 elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 1),
             )
     except Exception as exc:
+        err_msg = f"{type(exc).__name__}: {exc}" if str(exc) else type(exc).__name__
         return WebFetchResponse(
             ok=False,
             url=target,
             domain=_extract_domain(target),
             elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 1),
-            error=str(exc),
+            error=err_msg,
         )
 
 

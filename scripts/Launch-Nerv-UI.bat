@@ -4,7 +4,7 @@ setlocal EnableExtensions
 set "APP_DIR=%~dp0.."
 set "PY=%LOCALAPPDATA%\Programs\Python\Python312\python.exe"
 set "URL=http://127.0.0.1:8787/nerv"
-set "WANT_BUILD=sprint27-oneeye"
+set "WANT_BUILD=sprint28-oneeye"
 
 powershell -NoProfile -Command "try { $r = Invoke-RestMethod -Uri 'http://127.0.0.1:8787/api/health' -TimeoutSec 1; if ($r.status -eq 'ok' -and $r.build_id -eq '%WANT_BUILD%') { exit 0 } else { exit 2 } } catch { exit 1 }"
 set "HC=%ERRORLEVEL%"

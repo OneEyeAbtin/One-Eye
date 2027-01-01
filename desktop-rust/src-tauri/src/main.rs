@@ -7,7 +7,7 @@ use tauri::{
     image::Image,
     menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    Manager, WebviewWindow, WindowEvent,
+    Manager, Url, WebviewWindow, WindowEvent,
 };
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
@@ -57,9 +57,10 @@ fn focus_and_show(win: &WebviewWindow) {
 
 fn navigate_route(win: &WebviewWindow, path: &str) {
     focus_and_show(win);
-    let url = format!("http://127.0.0.1:{}{}", BACKEND_PORT, path);
-    let js = format!("window.location.href = {:?};", url);
-    let _ = win.eval(&js);
+    let url_str = format!("http://127.0.0.1:{}{}", BACKEND_PORT, path);
+    if let Ok(parsed) = Url::parse(&url_str) {
+        let _ = win.navigate(parsed);
+    }
 }
 
 fn main() {
@@ -88,23 +89,30 @@ fn main() {
             native_stop_engine
         ])
         .setup(move |app| {
-            // 0. Pure-Rust TCP boot watcher: navigates main WebView to http://127.0.0.1:8787/
-            // the instant backend /api/health replies (zero CORS dependency!).
+            // 0. Pure-Rust TCP boot watcher: uses native WebView2 navigate() (never fragile eval!)
+            // and verifies w.url() actually landed on http://127.0.0.1:8787 before stopping.
             let boot_handle = app.handle().clone();
             std::thread::spawn(move || {
-                for _ in 0..160 {
-                    if let Some(build_id) = BackendSupervisor::probe_health() {
-                        if build_id == EXPECTED_BUILD_ID {
-                            if let Some(w) = boot_handle.get_webview_window("main") {
-                                let _ = w.eval(&format!(
-                                    "if (window.location.host !== '127.0.0.1:{}') {{ window.location.replace('http://127.0.0.1:{}/'); }}",
-                                    BACKEND_PORT, BACKEND_PORT
-                                ));
+                let target_prefix = format!("http://127.0.0.1:{}", BACKEND_PORT);
+                let target_url = Url::parse(&format!("{}/", target_prefix)).ok();
+                let mut navigated = false;
+                for _ in 0..200 {
+                    if let Some(w) = boot_handle.get_webview_window("main") {
+                        if let Ok(cur) = w.url() {
+                            if cur.as_str().starts_with(&target_prefix) {
+                                break;
                             }
-                            break;
+                        }
+                        if let Some(build_id) = BackendSupervisor::probe_health() {
+                            if build_id == EXPECTED_BUILD_ID {
+                                if let Some(ref u) = target_url {
+                                    let _ = w.navigate(u.clone());
+                                    navigated = true;
+                                }
+                            }
                         }
                     }
-                    std::thread::sleep(std::time::Duration::from_millis(200));
+                    std::thread::sleep(std::time::Duration::from_millis(if navigated { 500 } else { 250 }));
                 }
             });
             // 1. Native Windows System Tray with Kakugan icon + quick navigation menu

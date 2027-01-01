@@ -53,149 +53,159 @@
   }
 }
 
-.font-display {
-  font-family: "Chakra Petch", "Inter", system-ui, sans-serif;
-}
+@layer components {
+  .font-display {
+    font-family: "Chakra Petch", "Inter", system-ui, sans-serif;
+  }
 
-.font-mono-tech {
-  font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
-}
+  .font-mono-tech {
+    font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
+  }
 
-.tnum {
-  font-variant-numeric: tabular-nums lining-nums;
-}
+  .tnum {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
 
-/* Quiet matte aerospace surfaces (unslop: zero neon borders, depth via surface steps & hairlines) */
-.surface-panel {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-}
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 
-.surface-well {
-  background-color: var(--bg-well);
-  border: 1px solid var(--border-subtle);
-}
+  /* Quiet matte aerospace surfaces (unslop: zero neon borders, depth via surface steps & hairlines) */
+  .surface-panel {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+  }
 
-.surface-elevated {
-  background-color: var(--bg-elevated);
-  border: 1px solid var(--border-default);
-}
+  .surface-well {
+    background-color: var(--bg-well);
+    border: 1px solid var(--border-subtle);
+  }
 
-.reactor-shell {
-  background-color: var(--reactor-void);
-  border: 1px solid var(--border-default);
-  position: relative;
-}
+  .surface-elevated {
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+  }
 
-/* Subtle corner registration ticks — ONE-EYE signature detail */
-.reg-frame {
-  position: relative;
-}
-.reg-frame::before,
-.reg-frame::after {
-  content: "";
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  pointer-events: none;
-  z-index: 4;
-  border-color: var(--border-strong);
-  border-style: solid;
-}
-.reg-frame::before {
-  top: -1px;
-  left: -1px;
-  border-width: 1.5px 0 0 1.5px;
-}
-.reg-frame::after {
-  bottom: -1px;
-  right: -1px;
-  border-width: 0 1.5px 1.5px 0;
-}
+  .reactor-shell {
+    background-color: var(--reactor-void);
+    border: 1px solid var(--border-default);
+    position: relative;
+  }
 
-.cockpit-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  font-size: 11.5px;
-  font-weight: 500;
-  line-height: 1;
-  padding: 0.44rem 0.7rem;
-  border-radius: 4px;
-  border: 1px solid var(--border-default);
-  background-color: var(--bg-elevated);
-  color: var(--ink-primary);
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 90ms ease;
-  cursor: pointer;
-  white-space: nowrap;
-}
+  /* Subtle corner registration ticks — ONE-EYE signature detail */
+  .reg-frame {
+    position: relative;
+  }
+  .reg-frame::before,
+  .reg-frame::after {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    pointer-events: none;
+    z-index: 4;
+    border-color: var(--border-strong);
+    border-style: solid;
+  }
+  .reg-frame::before {
+    top: -1px;
+    left: -1px;
+    border-width: 1.5px 0 0 1.5px;
+  }
+  .reg-frame::after {
+    bottom: -1px;
+    right: -1px;
+    border-width: 0 1.5px 1.5px 0;
+  }
 
-.cockpit-btn:hover:not(:disabled) {
-  background-color: var(--bg-hover);
-  border-color: var(--border-strong);
-}
+  .cockpit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.32rem;
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1;
+    padding: 0.44rem 0.7rem;
+    border-radius: 4px;
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-elevated);
+    color: var(--ink-primary);
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 90ms ease;
+    cursor: pointer;
+    white-space: nowrap;
+  }
 
-.cockpit-btn:active:not(:disabled) {
-  transform: scale(0.985);
-}
+  .cockpit-btn:hover:not(:disabled) {
+    background-color: var(--bg-hover);
+    border-color: var(--border-strong);
+  }
 
-.cockpit-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
+  .cockpit-btn:active:not(:disabled) {
+    transform: scale(0.985);
+  }
 
-.cockpit-btn-primary {
-  background-color: var(--signal-accent);
-  border-color: var(--signal-accent);
-  color: var(--ink-inverse);
-  font-weight: 600;
-}
+  .cockpit-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
 
-.cockpit-btn-primary:hover:not(:disabled) {
-  background-color: var(--signal-accent-hot);
-  border-color: var(--signal-accent-hot);
-}
+  .cockpit-btn-primary {
+    background-color: var(--signal-accent);
+    border-color: var(--signal-accent);
+    color: var(--ink-inverse);
+    font-weight: 600;
+  }
 
-.cockpit-btn-ignite {
-  background-color: var(--signal-accent);
-  border-color: var(--signal-accent);
-  color: var(--ink-inverse);
-  font-family: "Chakra Petch", "Inter", system-ui, sans-serif;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
+  .cockpit-btn-primary:hover:not(:disabled) {
+    background-color: var(--signal-accent-hot);
+    border-color: var(--signal-accent-hot);
+  }
 
-.cockpit-btn-ignite:hover:not(:disabled) {
-  background-color: var(--signal-accent-hot);
-  border-color: var(--signal-accent-hot);
-}
+  .cockpit-btn-ignite {
+    background-color: var(--signal-accent);
+    border-color: var(--signal-accent);
+    color: var(--ink-inverse);
+    font-family: "Chakra Petch", "Inter", system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
 
-.cockpit-btn-danger {
-  background-color: var(--signal-err-dim);
-  border-color: color-mix(in srgb, var(--signal-err) 45%, transparent);
-  color: var(--signal-err);
-}
+  .cockpit-btn-ignite:hover:not(:disabled) {
+    background-color: var(--signal-accent-hot);
+    border-color: var(--signal-accent-hot);
+  }
 
-.cockpit-btn-danger:hover:not(:disabled) {
-  background-color: color-mix(in srgb, var(--signal-err) 22%, transparent);
-  border-color: var(--signal-err);
-}
+  .cockpit-btn-danger {
+    background-color: var(--signal-err-dim);
+    border-color: color-mix(in srgb, var(--signal-err) 45%, transparent);
+    color: var(--signal-err);
+  }
 
-.cockpit-input {
-  background-color: var(--bg-well);
-  border: 1px solid var(--border-default);
-  color: var(--ink-primary);
-  border-radius: 4px;
-  font-size: 12px;
-  padding: 0.42rem 0.62rem;
-  transition: border-color 140ms ease;
-}
+  .cockpit-btn-danger:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--signal-err) 22%, transparent);
+    border-color: var(--signal-err);
+  }
 
-.cockpit-input:focus {
-  border-color: var(--signal-accent);
-  outline: none;
+  .cockpit-input {
+    background-color: var(--bg-well);
+    border: 1px solid var(--border-default);
+    color: var(--ink-primary);
+    border-radius: 4px;
+    font-size: 12px;
+    padding: 0.42rem 0.62rem;
+    transition: border-color 140ms ease;
+  }
+
+  .cockpit-input:focus {
+    border-color: var(--signal-accent);
+    outline: none;
+  }
 }
 
 .led-live {
@@ -319,16 +329,117 @@
 }
 
 .dock-reveal {
-  animation: dockReveal 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: dockReveal 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes dockReveal {
-  from { opacity: 0; transform: translateY(4px); }
+  from { opacity: 0; transform: translateY(7px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .stagger-card {
-  animation: dockReveal 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: dockReveal 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Smooth GPU-composited slide-over drawer (open + close transitions) */
+.drawer-root {
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0ms linear 260ms;
+}
+.drawer-root[data-open="true"] {
+  pointer-events: auto;
+  visibility: visible;
+  transition: visibility 0ms linear 0ms;
+}
+
+.drawer-backdrop {
+  opacity: 0;
+  backdrop-filter: blur(0px);
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), backdrop-filter 220ms ease;
+}
+.drawer-root[data-open="true"] .drawer-backdrop {
+  opacity: 1;
+  backdrop-filter: blur(2.5px);
+}
+
+.drawer-panel {
+  transform: translate3d(-104%, 0, 0);
+  opacity: 0.92;
+  will-change: transform, opacity;
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+.drawer-root[data-open="true"] .drawer-panel {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+.drawer-item {
+  opacity: 0;
+  transform: translate3d(-8px, 0, 0);
+  transition:
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+.drawer-root[data-open="true"] .drawer-item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.drawer-root[data-open="true"] .drawer-item:hover {
+  transform: translate3d(2px, 0, 0);
+}
+
+/* Smooth popover (Theme dropdown) */
+.popover-enter {
+  transform-origin: top right;
+  animation: popoverEnter 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes popoverEnter {
+  from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Smooth chat message & tool pill entrance */
+.msg-enter {
+  animation: msgEnter 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes msgEnter {
+  from { opacity: 0; transform: translateY(8px) scale(0.992); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.tool-pill-enter {
+  animation: toolPillEnter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes toolPillEnter {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.toast-enter {
+  animation: toastEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes toastEnter {
+  from { opacity: 0; transform: translate3d(18px, 6px, 0) scale(0.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* Smooth CSS Grid accordion for Reasoning (<think>) blocks */
+.accordion-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+.accordion-grid[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.accordion-inner {
+  overflow: hidden;
+  min-height: 0;
 }
 
 /* Range sliders matched to theme accent */
@@ -351,6 +462,10 @@ input[type="range"].oneeye-slider {
 @media (prefers-reduced-motion: reduce) {
   .dock-reveal,
   .stagger-card,
+  .popover-enter,
+  .msg-enter,
+  .tool-pill-enter,
+  .toast-enter,
   .mission-launch-beam::after,
   .conduit-track-active::after,
   .think-scan-bar::after,

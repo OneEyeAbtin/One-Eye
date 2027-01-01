@@ -71,9 +71,11 @@ Running local 30B–35B MoE models on an 8 GB laptop GPU requires surgical contr
   - **Windows System Tray** (custom Kakugan icon) with 1-click view switching (`ONE-EYE`, `NERV // MAGI-01`, `Voice Studio`, `Classic Legacy`), **Stop GPU Engine**, and clean quit.
   - **System-Wide Global Push-to-Talk Hotkey (`Ctrl+Shift+Space`)** — speak from any app on Windows.
   - **Single-Instance Lock** & pure-Rust loopback TCP boot watcher.
-- **Multi-Turn Streaming Chat + Agentic Tools + Pi Agent:**
-  - 4-round native OpenAI tool calling (`web_search`, `fetch_url`, `hf_models`, `system_telemetry`) + streaming `<tool_call>` fallback interceptor.
-  - Live **System Prompt Switcher**, **0-VRAM Vision** image upload, **Push-to-Talk (`PTT`)**, **Hands-Free Voice Loop**, and live **Pi Agent** mode.
+- **Multi-Turn Streaming Chat + Persistent History + Thinking Effort + Agentic Tools + Pi Agent:**
+  - **Persistent Multi-Chat History (`≡` Hamburger Slide-Over Drawer):** Atomic disk-backed chat sessions (`/api/chats`) with live search filter, `+ New Chat`, relative timestamps, delete, and smooth GPU-composited open/close slide transitions across both `/` and `/nerv`.
+  - **Thinking Effort Customization (`Off | Low | Med | High | XHigh`):** Scales output token budgets up to `24K` (`XHigh`), wires `reasoning_effort` / `chat_template_kwargs` into local LLM chat, and forwards `--thinking <level>` to Pi Agent CLI & terminal sessions.
+  - 4-round native OpenAI tool calling (`web_search`, `fetch_url`, `hf_models`, `system_telemetry`) with DuckDuckGo rate-limit cooldown + `primp` Bing failover, VPN Fake-IP-compatible SSRF guard, and streaming `<tool_call>` fallback interceptor.
+  - Live **System Prompt Switcher**, **0-VRAM Vision** image upload, **Push-to-Talk (`PTT`)**, **Hands-Free Voice Loop**, smooth UI micro-transitions (CSS Grid Reasoning accordions, popover/toast/message motion, auto-growing composer), and live **Pi Agent** mode.
 - **Evangelion `NERV // MAGI-01` Secondary UI (`/nerv`) + Classic Legacy (`/legacy`):**
   - Real `@mdrbx/nerv-ui` components strictly isolated under `.nerv-shell` (zero CSS leakage into `/`) with 5 themes (`1995`, `WILLE`, `MOD`, `MONO`, `BLUE`), hardware-voted **MAGI Triad** (`MELCHIOR-1`, `BALTHASAR-2`, `CASPER-3`), **Model Signature** spectrum, **Neural Sync Harmonics**, **A.T. Field HexField**, **Plug Depth Gauge**, and sticky full-height comms.
 

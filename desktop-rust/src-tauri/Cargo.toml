@@ -5,6 +5,10 @@ description = "ONE-EYE Native Windows Desktop Application (Kakugan Core + NERV M
 authors = ["ONE-EYE"]
 edition = "2021"
 
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 

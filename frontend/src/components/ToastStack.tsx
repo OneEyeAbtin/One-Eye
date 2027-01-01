@@ -32,7 +32,7 @@ export function ToastStack() {
         return (
           <div
             key={t.id}
-            className="dock-reveal pointer-events-auto flex items-start gap-2 px-3 py-2 rounded-md text-[12px]"
+            className="toast-enter pointer-events-auto flex items-start gap-2 px-3 py-2 rounded-md text-[12px]"
             style={{
               backgroundColor: 'var(--bg-elevated)',
               border: `1px solid ${color}`,

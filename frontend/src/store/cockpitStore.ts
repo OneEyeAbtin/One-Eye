@@ -17,6 +17,7 @@ import type {
   SkillsResponse,
   SttModelName,
   TelemetrySnapshot,
+  ThinkingEffort,
   TopView,
   VoiceStatus,
   VoiceSynthEngine,
@@ -34,6 +35,30 @@ const VOICE_KEY = 'oneeye.voice.v3';
 const VOICE_SPEED_KEY = 'oneeye.voiceSpeed.v1';
 const VOICE_TEMP_KEY = 'oneeye.voiceTemp.v1';
 const STT_MODEL_KEY = 'oneeye.sttModel.v3';
+const THINKING_EFFORT_KEY = 'oneeye.thinkingEffort.v1';
+const ACTIVE_CHAT_ID_KEY = 'oneeye.activeChatId.v1';
+
+function loadSavedThinkingEffort(): ThinkingEffort {
+  try {
+    const raw = localStorage.getItem(THINKING_EFFORT_KEY);
+    if (raw === 'off' || raw === 'low' || raw === 'medium' || raw === 'high' || raw === 'xhigh') {
+      return raw;
+    }
+  } catch {
+    // ignore
+  }
+  return 'medium';
+}
+
+function loadSavedActiveChatId(): string | null {
+  try {
+    const raw = localStorage.getItem(ACTIVE_CHAT_ID_KEY);
+    if (raw && /^[a-zA-Z0-9_-]{3,64}$/.test(raw)) return raw;
+  } catch {
+    // ignore
+  }
+  return null;
+}
 
 function loadSavedVision(): boolean {
   try {
@@ -208,6 +233,8 @@ interface CockpitStore {
   activeView: TopView;
   oneEyeMode: OneEyeVisualMode;
   persona: OneEyePersona;
+  thinkingEffort: ThinkingEffort;
+  activeChatId: string | null;
   piMode: boolean;
   piCwd: string;
   handsFreeVoice: boolean;
@@ -266,6 +293,8 @@ interface CockpitStore {
   setActiveView: (view: TopView) => void;
   setOneEyeMode: (mode: OneEyeVisualMode) => void;
   setPersona: (persona: OneEyePersona) => void;
+  setThinkingEffort: (effort: ThinkingEffort) => void;
+  setActiveChatId: (chatId: string | null) => void;
   setPiMode: (enabled: boolean) => void;
   setPiCwd: (cwd: string) => void;
   setHandsFreeVoice: (enabled: boolean) => void;
@@ -321,6 +350,8 @@ export const useCockpitStore = create<CockpitStore>((set, get) => ({
   activeView: loadInitialView(),
   oneEyeMode: loadSavedVisualMode(),
   persona: loadSavedPersona(),
+  thinkingEffort: loadSavedThinkingEffort(),
+  activeChatId: loadSavedActiveChatId(),
   piMode: false,
   piCwd: 'D:\\one-eye',
   handsFreeVoice: false,
@@ -424,6 +455,23 @@ export const useCockpitStore = create<CockpitStore>((set, get) => ({
       // ignore
     }
     set({ persona });
+  },
+  setThinkingEffort: (effort) => {
+    try {
+      localStorage.setItem(THINKING_EFFORT_KEY, effort);
+    } catch {
+      // ignore
+    }
+    set({ thinkingEffort: effort });
+  },
+  setActiveChatId: (chatId) => {
+    try {
+      if (chatId) localStorage.setItem(ACTIVE_CHAT_ID_KEY, chatId);
+      else localStorage.removeItem(ACTIVE_CHAT_ID_KEY);
+    } catch {
+      // ignore
+    }
+    set({ activeChatId: chatId });
   },
   setPiMode: (enabled) => set({ piMode: enabled }),
   setPiCwd: (cwd) => set({ piCwd: cwd }),

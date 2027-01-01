@@ -18,6 +18,73 @@ DEFAULT_BENCH_PROMPT = (
     "Include a 1-line complexity note."
 )
 
+_THINKING_PROFILES: dict[str, dict[str, Any]] = {
+    "off": {
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {"enable_thinking": False},
+        "min_max_tokens": 2048,
+        "system_note": None,
+    },
+    "low": {
+        "reasoning_effort": "low",
+        "chat_template_kwargs": {"enable_thinking": True},
+        "min_max_tokens": 3072,
+        "system_note": None,
+    },
+    "medium": {
+        "reasoning_effort": "medium",
+        "chat_template_kwargs": {"enable_thinking": True},
+        "min_max_tokens": 4096,
+        "system_note": None,
+    },
+    "high": {
+        "reasoning_effort": "high",
+        "chat_template_kwargs": {"enable_thinking": True, "reasoning_effort": "high"},
+        "min_max_tokens": 12288,
+        "system_note": (
+            "[Thinking Effort: HIGH] Think deeply step-by-step, check edge cases, "
+            "and verify logic carefully before giving your final answer."
+        ),
+    },
+    "xhigh": {
+        "reasoning_effort": "xhigh",
+        "chat_template_kwargs": {"enable_thinking": True, "reasoning_effort": "xhigh"},
+        "min_max_tokens": 24576,
+        "system_note": (
+            "[Thinking Effort: XHIGH] Use maximum reasoning depth: decompose the problem thoroughly, "
+            "test alternative hypotheses, verify all details, and double-check your final answer."
+        ),
+    },
+}
+
+
+def _resolve_thinking_config(effort: str | None, requested_max_tokens: int) -> dict[str, Any]:
+    """Normalize thinking level (off/low/medium/high/xhigh) into OpenAI/Qwen payload kwargs + token budget."""
+    raw = (effort or "").strip().lower()
+    if raw in ("none", "disabled", "false", "0"):
+        raw = "off"
+    elif raw in ("med", "normal", "default"):
+        raw = "medium"
+    elif raw in ("max", "extra_high", "extra-high", "ultra"):
+        raw = "xhigh"
+    if raw not in _THINKING_PROFILES:
+        return {
+            "level": None,
+            "reasoning_effort": effort,
+            "chat_template_kwargs": None,
+            "max_tokens": max(128, int(requested_max_tokens or 512)),
+            "system_note": None,
+        }
+    prof = _THINKING_PROFILES[raw]
+    return {
+        "level": raw,
+        "reasoning_effort": prof["reasoning_effort"],
+        "chat_template_kwargs": dict(prof["chat_template_kwargs"]),
+        "max_tokens": max(int(requested_max_tokens or 512), int(prof["min_max_tokens"])),
+        "system_note": prof["system_note"],
+    }
+
+
 def _build_runtime_context_suffix(active_tool_names: list[str] | None = None) -> str:
     """Dynamic live date + exact active tools appendix injected into every non-neutral prompt mode."""
     from datetime import date
@@ -520,10 +587,24 @@ async def _stream_chat_sse_inner(req: ChatStreamRequest, supervisor=None, app_st
         active_tools = []
     active_tool_names = [t["function"]["name"] for t in active_tools]
 
+    # Resolve thinking level (off / low / medium / high / xhigh) + dynamic max_tokens budget
+    thinking_cfg = _resolve_thinking_config(req.reasoning_effort, req.max_tokens)
+
     # Resolve chosen prompt mode (persona / prompt_id alias) and ONLY list tools actually sent in payload["tools"]
     effective_mode = (req.prompt_id or req.persona or "opus-hybrid").strip().lower()
     if effective_mode != "neutral" and not any(m.get("role") == "system" for m in messages):
-        messages.insert(0, {"role": "system", "content": _build_one_eye_system_prompt(active_tool_names, prompt_id=effective_mode)})
+        sys_text = _build_one_eye_system_prompt(active_tool_names, prompt_id=effective_mode)
+        if thinking_cfg["system_note"]:
+            sys_text = f"{sys_text}\n\n{thinking_cfg['system_note']}"
+        messages.insert(0, {"role": "system", "content": sys_text})
+    elif thinking_cfg["system_note"]:
+        if messages and messages[0].get("role") == "system":
+            messages[0] = {
+                "role": "system",
+                "content": f"{messages[0].get('content', '')}\n\n{thinking_cfg['system_note']}",
+            }
+        else:
+            messages.insert(0, {"role": "system", "content": thinking_cfg["system_note"]})
 
     use_tools = bool(active_tools)
 
@@ -579,6 +660,7 @@ async def _stream_chat_sse_inner(req: ChatStreamRequest, supervisor=None, app_st
                 return
 
             tools_active = use_tools
+            thinking_kwargs_active = True
             max_rounds = (MAX_TOOL_ROUNDS + 1) if tools_active else 1
 
             for round_idx in range(max_rounds):
@@ -588,7 +670,7 @@ async def _stream_chat_sse_inner(req: ChatStreamRequest, supervisor=None, app_st
                 payload: dict[str, Any] = {
                     "messages": messages,
                     "stream": True,
-                    "max_tokens": req.max_tokens,
+                    "max_tokens": thinking_cfg["max_tokens"],
                 }
                 if resolved_model:
                     payload["model"] = resolved_model
@@ -598,8 +680,11 @@ async def _stream_chat_sse_inner(req: ChatStreamRequest, supervisor=None, app_st
                     payload["top_p"] = req.top_p
                 if req.top_k is not None:
                     payload["top_k"] = req.top_k
-                if req.reasoning_effort:
-                    payload["reasoning_effort"] = req.reasoning_effort
+                if thinking_kwargs_active:
+                    if thinking_cfg["reasoning_effort"]:
+                        payload["reasoning_effort"] = thinking_cfg["reasoning_effort"]
+                    if thinking_cfg["chat_template_kwargs"]:
+                        payload["chat_template_kwargs"] = thinking_cfg["chat_template_kwargs"]
                 if tools_active and round_idx < MAX_TOOL_ROUNDS:
                     payload["tools"] = active_tools
                     payload["tool_choice"] = "auto"
@@ -607,15 +692,22 @@ async def _stream_chat_sse_inner(req: ChatStreamRequest, supervisor=None, app_st
                 tc_accum: dict[int, dict[str, Any]] = {}
                 assistant_text_parts: list[str] = []
                 finish_reason: str | None = None
-                retry_without_tools = False
+                retry_payload = False
 
                 async with client.stream("POST", url, json=payload) as resp:
                     if resp.status_code != 200:
                         body = (await resp.aread()).decode("utf-8", errors="replace")
-                        if tools_active and round_idx == 0 and resp.status_code in (400, 422) and "tool" in body.lower():
+                        low_body = body.lower()
+                        if tools_active and round_idx == 0 and resp.status_code in (400, 422) and "tool" in low_body:
                             # Server doesn't support OpenAI tools param — retry cleanly without tools
                             tools_active = False
-                            retry_without_tools = True
+                            retry_payload = True
+                        elif thinking_kwargs_active and resp.status_code in (400, 422) and any(
+                            k in low_body for k in ("reasoning_effort", "chat_template_kwargs", "enable_thinking", "extra_forbidden", "unknown")
+                        ):
+                            # Server rejected optional thinking kwargs — retry cleanly with system directive + scaled max_tokens
+                            thinking_kwargs_active = False
+                            retry_payload = True
                         else:
                             yield f"data: {json.dumps({'type': 'error', 'message': f'Engine HTTP {resp.status_code}: {body[:400]}'})}\n\n"
                             yield f"data: {json.dumps({'type': 'done'})}\n\n"
@@ -713,7 +805,7 @@ async def _stream_chat_sse_inner(req: ChatStreamRequest, supervisor=None, app_st
                                             supervisor.report_live_stream_tps(rolling_tps, total_so_far)
                                         yield f"data: {json.dumps({'type': 'live_tps', 'tg_tps': rolling_tps, 'tokens': total_so_far})}\n\n"
 
-                if retry_without_tools:
+                if retry_payload:
                     continue
 
                 for kind, piece in splitter.flush():

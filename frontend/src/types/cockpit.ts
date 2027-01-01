@@ -438,6 +438,8 @@ export interface VoiceTranscribeResponse {
   error?: string;
 }
 
+export type ThinkingEffort = 'off' | 'low' | 'medium' | 'high' | 'xhigh';
+
 export interface ChatTurn {
   id: string;
   role: 'user' | 'assistant';
@@ -456,4 +458,27 @@ export interface ChatTurn {
   };
   error?: string;
   ts: number;
+}
+
+export interface ChatSessionSummary {
+  id: string;
+  title: string;
+  preview: string;
+  turn_count: number;
+  persona: OneEyePersona;
+  thinking_effort: ThinkingEffort;
+  pi_mode: boolean;
+  created_at: number;
+  updated_at: number;
+}
+
+export interface ChatSessionRecord {
+  id: string;
+  title: string;
+  persona: OneEyePersona;
+  thinking_effort: ThinkingEffort;
+  pi_mode: boolean;
+  created_at: number;
+  updated_at: number;
+  turns: ChatTurn[];
 }

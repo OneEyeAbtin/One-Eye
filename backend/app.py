@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.config import APP_HOST, APP_PORT, APP_VERSION, FRONTEND_DIST, LEGACY_COCKPIT_INDEX, ensure_runtime_dirs
-from backend.routers import bench_api, configs_api, engine_api, missions_api, models_api, pi_api, prompts_api, skills_api, telemetry_ws, voice_api, web_api
+from backend.routers import bench_api, chats_api, configs_api, engine_api, missions_api, models_api, pi_api, prompts_api, skills_api, telemetry_ws, voice_api, web_api
 from backend.services.gguf_scanner import GgufScanner
 from backend.services.pi_runner import PiAgentManager
 from backend.services.process_mgr import EngineSupervisor
@@ -93,7 +93,7 @@ def create_app() -> FastAPI:
         return {
             "status": "ok",
             "version": APP_VERSION,
-            "build_id": "sprint27-oneeye",
+            "build_id": "sprint28-oneeye",
             "host": APP_HOST,
             "port": APP_PORT,
             "protected_paths_locked": True,
@@ -106,6 +106,7 @@ def create_app() -> FastAPI:
     app.include_router(configs_api.router)
     app.include_router(skills_api.router)
     app.include_router(bench_api.router)
+    app.include_router(chats_api.router)
     app.include_router(web_api.router)
     app.include_router(voice_api.router)
     app.include_router(pi_api.router)

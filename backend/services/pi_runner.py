@@ -179,6 +179,22 @@ def _resolve_cwd(cwd: str | None) -> str:
     return str(p)
 
 
+VALID_THINKING_LEVELS = {"off", "low", "medium", "high", "xhigh"}
+
+
+def _normalize_thinking_level(thinking: str | None) -> str | None:
+    if not thinking:
+        return None
+    lvl = str(thinking).strip().lower()
+    if lvl in ("none", "disabled", "false", "0"):
+        return "off"
+    if lvl in ("med", "normal", "default"):
+        return "medium"
+    if lvl in ("max", "extra_high", "extra-high", "ultra"):
+        return "xhigh"
+    return lvl if lvl in VALID_THINKING_LEVELS else None
+
+
 def _ps_quote(s: str) -> str:
     return "'" + s.replace("'", "''") + "'"
 
@@ -251,12 +267,15 @@ class PiAgentManager:
         cwd: str | None = None,
         initial_prompt: str | None = None,
         model_id: str | None = None,
+        thinking: str | None = None,
         dry_run: bool = False,
     ) -> dict[str, Any]:
         cwd_str = _resolve_cwd(cwd)
         model = _resolve_model(model_id)
+        think_lvl = _normalize_thinking_level(thinking)
         ensure_pi_model_registered(model)
         pi_exe = str(PI_CLI_PS1) if PI_CLI_PS1.exists() else (shutil.which("pi") or "pi")
+        think_arg = f" --thinking {think_lvl}" if think_lvl else ""
 
         lines = [
             "$ErrorActionPreference = 'Continue'",
@@ -265,7 +284,7 @@ class PiAgentManager:
             "$env:LOCAL_LLM_BASE_URL = 'http://127.0.0.1:8080/v1'",
             f"Set-Location -LiteralPath {_ps_quote(cwd_str)}",
             "Write-Host '========================================================' -ForegroundColor DarkRed",
-            f"Write-Host {_ps_quote('  ONE-EYE -> PI AGENT // polystrata/' + model)} -ForegroundColor Red",
+            f"Write-Host {_ps_quote('  ONE-EYE -> PI AGENT // polystrata/' + model + (f' · thinking:{think_lvl}' if think_lvl else ''))} -ForegroundColor Red",
             "Write-Host '========================================================' -ForegroundColor DarkRed",
         ]
         if initial_prompt and initial_prompt.strip():
@@ -273,9 +292,9 @@ class PiAgentManager:
             prompt_file = RUNTIME_SCRIPTS_DIR / "pi_initial_prompt.txt"
             atomic_write_utf8(prompt_file, initial_prompt.strip(), create_backup=False)
             lines.append(f"$__p = Get-Content -Raw -Encoding UTF8 -LiteralPath {_ps_quote(str(prompt_file))}")
-            lines.append(f"& {_ps_quote(pi_exe)} --provider polystrata --model {_ps_quote(model)} --offline $__p")
+            lines.append(f"& {_ps_quote(pi_exe)} --provider polystrata --model {_ps_quote(model)}{think_arg} --offline $__p")
         else:
-            lines.append(f"& {_ps_quote(pi_exe)} --provider polystrata --model {_ps_quote(model)} --offline")
+            lines.append(f"& {_ps_quote(pi_exe)} --provider polystrata --model {_ps_quote(model)}{think_arg} --offline")
 
         RUNTIME_SCRIPTS_DIR.mkdir(parents=True, exist_ok=True)
         script_path = RUNTIME_SCRIPTS_DIR / "launch_pi_chat.ps1"
@@ -303,6 +322,7 @@ class PiAgentManager:
                 "launched": False,
                 "cwd": cwd_str,
                 "model_id": model,
+                "thinking": think_lvl,
                 "script_path": str(script_path),
                 "command": cmd_preview,
                 "message": f"Dry run validated Pi terminal launch via {script_path.name} (0 semicolons).",
@@ -334,9 +354,11 @@ class PiAgentManager:
         cwd: str | None = None,
         model_id: str | None = None,
         history: list[dict[str, Any]] | None = None,
+        thinking: str | None = None,
     ) -> AsyncIterator[str]:
         cwd_str = _resolve_cwd(cwd)
         model = _resolve_model(model_id)
+        think_lvl = _normalize_thinking_level(thinking)
         ensure_pi_model_registered(model)
         if not prompt.strip():
             yield f"data: {json.dumps({'type': 'error', 'message': 'Empty prompt.'})}\n\n"
@@ -354,8 +376,11 @@ class PiAgentManager:
         pi_flags = [
             "--provider", "polystrata", "--model", model,
             "--offline", "--no-session", "--no-extensions", "--no-mcp",
-            "--mode", "json", "-p",
+            "--mode", "json",
         ]
+        if think_lvl:
+            pi_flags.extend(["--thinking", think_lvl])
+        pi_flags.append("-p")
         if pi_cli_js.is_file() and (Path(node_exe).is_file() or shutil.which("node")):
             # Invoke node directly to bypass cmd.exe newline/&/" truncation completely
             cmd = [node_exe, str(pi_cli_js), *pi_flags, effective_prompt]
