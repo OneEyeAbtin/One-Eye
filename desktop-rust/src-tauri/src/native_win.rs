@@ -91,19 +91,29 @@ impl BackendSupervisor {
     }
 
     fn resolve_cockpit_dir() -> PathBuf {
-        // Resolve relative to exe or known workspace install path
+        // Resolve portable release layout first (backend/app.py next to ONE-EYE.exe),
+        // then workspace development layouts.
         if let Ok(exe) = std::env::current_exe() {
             if let Some(dir) = exe.parent() {
+                if dir.join("backend").join("app.py").exists() {
+                    return dir.to_path_buf();
+                }
                 let cand1 = dir.join("best-run-profiles").join("cockpit-app");
                 if cand1.exists() {
                     return cand1;
                 }
                 if let Some(p1) = dir.parent() {
+                    if p1.join("backend").join("app.py").exists() {
+                        return p1.to_path_buf();
+                    }
                     let cand2 = p1.join("best-run-profiles").join("cockpit-app");
                     if cand2.exists() {
                         return cand2;
                     }
                     if let Some(p2) = p1.parent() {
+                        if p2.join("backend").join("app.py").exists() {
+                            return p2.to_path_buf();
+                        }
                         let cand3 = p2.join("best-run-profiles").join("cockpit-app");
                         if cand3.exists() {
                             return cand3;
@@ -115,15 +125,18 @@ impl BackendSupervisor {
         PathBuf::from(r"D:\one-eye")
     }
 
-    fn resolve_python_exe() -> PathBuf {
+    fn resolve_python_exe(work_dir: &PathBuf) -> PathBuf {
+        let local_venv = work_dir.join(".venv").join("Scripts").join("python.exe");
+        if local_venv.exists() {
+            return local_venv;
+        }
         if let Ok(local_app_data) = std::env::var("LOCALAPPDATA") {
-            let user_py = PathBuf::from(local_app_data)
-                .join("Programs")
-                .join("Python")
-                .join("Python312")
-                .join("python.exe");
-            if user_py.exists() {
-                return user_py;
+            let base = PathBuf::from(local_app_data).join("Programs").join("Python");
+            for ver in ["Python312", "Python313", "Python311"] {
+                let candidate = base.join(ver).join("python.exe");
+                if candidate.exists() {
+                    return candidate;
+                }
             }
         }
         PathBuf::from("python")
@@ -168,7 +181,7 @@ impl BackendSupervisor {
         }
 
         let work_dir = Self::resolve_cockpit_dir();
-        let py = Self::resolve_python_exe();
+        let py = Self::resolve_python_exe(&work_dir);
         let (out_io, err_io) = Self::boot_log_stdio();
 
         if let Ok(child) = Command::new(py)

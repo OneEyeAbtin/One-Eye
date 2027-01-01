@@ -1,0 +1,72 @@
+name: Release Windows Desktop Bundle
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.1)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-win64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build Frontend SPA
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build Native Rust ONE-EYE.exe
+        working-directory: desktop-rust/src-tauri
+        run: cargo build --release
+
+      - name: Package Portable Windows Release Zip
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}" } else { "${{ inputs.tag }}" }
+          $stage = "release-stage/ONE-EYE-$tag-win64"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "desktop-rust/src-tauri/target/release/one-eye.exe" "$stage/ONE-EYE.exe"
+          $wv2 = Get-ChildItem "desktop-rust/src-tauri/target/release" -Recurse -Filter "WebView2Loader.dll" | Select-Object -First 1
+          if ($wv2) { Copy-Item $wv2.FullName "$stage/WebView2Loader.dll" }
+          Copy-Item "backend" "$stage/backend" -Recurse
+          Remove-Item "$stage/backend/tests" -Recurse -Force -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path "$stage/frontend" | Out-Null
+          Copy-Item "frontend/dist" "$stage/frontend/dist" -Recurse
+          Copy-Item "profiles" "$stage/profiles" -Recurse
+          Copy-Item "scripts" "$stage/scripts" -Recurse
+          Copy-Item "requirements.txt", "README.md", "LICENSE" "$stage/"
+          $zip = "ONE-EYE-$tag-win64.zip"
+          Compress-Archive -Path "$stage/*" -DestinationPath $zip -Force
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  $zip" | Set-Content -Encoding ascii "SHA256SUMS.txt"
+          "RELEASE_TAG=$tag" >> $env:GITHUB_ENV
+          "RELEASE_ZIP=$zip" >> $env:GITHUB_ENV
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: ONE-EYE ${{ env.RELEASE_TAG }}
+          generate_release_notes: true
+          files: |
+            ${{ env.RELEASE_ZIP }}
+            SHA256SUMS.txt

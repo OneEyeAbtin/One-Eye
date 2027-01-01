@@ -9,14 +9,14 @@ APP_PORT = 8787
 DEFAULT_ENGINE_PORT = 8080
 APP_VERSION = "1.0.0"
 
-# Core workspace directories
-COCKPIT_ROOT = Path(r"D:\one-eye\best-run-profiles\cockpit-app")
+# Core workspace directories (auto-resolved relative to package root for portable releases)
+COCKPIT_ROOT = Path(os.environ.get("ONE_EYE_ROOT") or Path(__file__).resolve().parent.parent)
 BACKEND_ROOT = COCKPIT_ROOT / "backend"
 RUNTIME_SCRIPTS_DIR = BACKEND_ROOT / "_runtime"
 FRONTEND_DIST = COCKPIT_ROOT / "frontend" / "dist"
 BACKUPS_DIR = COCKPIT_ROOT / "backups"
 
-PROFILES_ROOT = Path(r"D:\one-eye\best-run-profiles")
+PROFILES_ROOT = COCKPIT_ROOT.parent if (COCKPIT_ROOT.parent / "profiles").exists() else COCKPIT_ROOT
 LEGACY_COCKPIT_DIR = PROFILES_ROOT / "legacy-cockpit"
 LEGACY_COCKPIT_INDEX = LEGACY_COCKPIT_DIR / "index.html"
 LOGS_DIR = PROFILES_ROOT / "logs"
